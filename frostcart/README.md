@@ -52,7 +52,7 @@ src/
   pages/             Landing, Auth, Dashboard, Explore, GroupDetail, Permanent, Vendors, Profile…
   components/        CartPanel, OrderPanel, PaymentsPanel, ProgressCard, TierEditor, ui…
 backend/
-  ondc-search/       Lambda skeleton for ONDC price search (not functional yet)
+  ondc-search/       Price lookup Lambda: sample, aggregator and direct-ONDC providers (tested offline, not deployed)
 public/images/       product + hero photos, CREDITS.md
 docs/                ONDC comparison, UI direction, QA report
 ```
@@ -63,11 +63,15 @@ Stack: React 18 · TypeScript · Vite · Tailwind CSS · React Router · lucide-
 
 Goal: when a member types an item, replace the local estimate with a **live price from registered kirana/grocery sellers in the group's pincode** via the ONDC (Beckn) buyer network.
 
-**Status:** frontend wiring done; backend is a skeleton (see [`backend/ondc-search/README.md`](backend/ondc-search/README.md)).
+**Status:** frontend wiring done; backend code written and unit tested but not deployed (see [`backend/ondc-search/README.md`](backend/ondc-search/README.md)).
 
 - `src/lib/prices.ts` — `estimatePrice()` shows instantly; `fetchLivePrice()` upgrades it (debounced, cached 5 min). Any failure or missing config silently keeps the estimate.
 - Enable with `VITE_PRICE_PROVIDER=ondc`, `VITE_API_BASE_URL=<API Gateway URL>`, `VITE_DEFAULT_PINCODE=<pincode>`.
 - ONDC is **not** a plain API-key service: it needs buyer-app registration with the ONDC registry, ed25519 request signing and an async `on_search` callback. Credentials stay in the Lambda (AWS Secrets Manager) — never in `VITE_*` variables, which ship to the browser.
+
+## 🧭 Next steps for the team
+
+See [`docs/HANDOFF.md`](docs/HANDOFF.md): an ordered list of what is done and what remains.
 
 ## ⚙️ Configuration
 
@@ -197,7 +201,7 @@ Swap `store.ts` for an `awsClient.ts` exposing the same `api` shape and set `VIT
 ## 🧪 Tests
 
 ```bash
-npm test          # 72 unit tests (Vitest)
+npm test          # 108 unit tests (Vitest)
 npm run build     # typecheck + production build
 ```
 

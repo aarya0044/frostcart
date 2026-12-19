@@ -1,0 +1,78 @@
+# AWS SAM template for the price lookup. Deploy with:  sam build && sam deploy --guided
+# (needs the AWS SAM CLI and an AWS account; nothing here has been deployed yet).
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: FrostCart live price lookup
+
+Parameters:
+  Provider:        { Type: String, Default: sample, AllowedValues: [sample, aggregator, beckn] }
+  AllowedOrigin:   { Type: String, Default: '*', Description: 'Your site, e.g. https://main.xxxx.amplifyapp.com' }
+  AggregatorUrl:   { Type: String, Default: '' }
+  AggregatorSecretId: { Type: String, Default: '', Description: 'Secrets Manager id holding the aggregator API key' }
+  BapId:           { Type: String, Default: '', Description: 'Your ONDC subscriber id (domain name)' }
+  BapUri:          { Type: String, Default: '', Description: 'Public https URL where ONDC reaches your callbacks, e.g. https://api.yourdomain.com/ondc' }
+  BapUniqueKeyId:  { Type: String, Default: '' }
+  BecknKeySecretId: { Type: String, Default: '', Description: 'Secrets Manager id holding the base64 ed25519 signing seed' }
+  GatewayUrl:      { Type: String, Default: '' }
+  RegistryUrl:     { Type: String, Default: '' }
+
+Globals:
+  Api:
+    MethodSettings: [{ ResourcePath: '/*', HttpMethod: '*', ThrottlingRateLimit: 5, ThrottlingBurstLimit: 10 }]  # protects against bots and surprise bills
+  Function:
+    Runtime: nodejs20.x
+    Timeout: 8
+    MemorySize: 256
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref CacheTable
+        PROVIDER: !Ref Provider
+        ALLOWED_ORIGIN: !Ref AllowedOrigin
+        AGGREGATOR_URL: !Ref AggregatorUrl
+        AGGREGATOR_SECRET_ID: !Ref AggregatorSecretId
+        BAP_ID: !Ref BapId
+        BAP_URI: !Ref BapUri
+        BAP_UNIQUE_KEY_ID: !Ref BapUniqueKeyId
+        BECKN_KEY_SECRET_ID: !Ref BecknKeySecretId
+        GATEWAY_URL: !Ref GatewayUrl
+        REGISTRY_URL: !Ref RegistryUrl
+
+Resources:
+  CacheTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions: [{ AttributeName: pk, AttributeType: S }]
+      KeySchema: [{ AttributeName: pk, KeyType: HASH }]
+      TimeToLiveSpecification: { AttributeName: ttl, Enabled: true }
+
+  SearchFunction:
+    Type: AWS::Serverless::Function
+    Metadata: { BuildMethod: esbuild, BuildProperties: { EntryPoints: [src/handler.ts], Format: esm, OutExtension: ['.js=.mjs'], External: ['@aws-sdk/*'], Target: es2022 } }
+    Properties:
+      CodeUri: .
+      Handler: handler.handler
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref CacheTable }
+        - Statement: [{ Effect: Allow, Action: secretsmanager:GetSecretValue, Resource: !Sub 'arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:*' }]
+      Events:
+        Search:
+          Type: Api
+          Properties: { Path: /prices/search, Method: get }
+
+  OnSearchFunction:
+    Type: AWS::Serverless::Function
+    Metadata: { BuildMethod: esbuild, BuildProperties: { EntryPoints: [src/onSearch.ts], Format: esm, OutExtension: ['.js=.mjs'], External: ['@aws-sdk/*'], Target: es2022 } }
+    Properties:
+      CodeUri: .
+      Handler: onSearch.onSearchHandler
+      Policies: [{ DynamoDBCrudPolicy: { TableName: !Ref CacheTable } }]
+      Events:
+        Callback:
+          Type: Api
+          Properties: { Path: /ondc/on_search, Method: post }
+
+Outputs:
+  ApiBase:
+    Description: Put this in the frontend as VITE_API_BASE_URL
+    Value: !Sub 'https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod'

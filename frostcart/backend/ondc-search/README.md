@@ -1,25 +1,57 @@
-# ondc-search Lambda (skeleton — not functional until ONDC onboarding is done)
+# Price lookup Lambda (`/prices/search`)
 
-Serves `GET /prices/search?q=<item>&pincode=<6 digits>` -> `{ price, matchedName, seller }` or `null`.
+Given a product name and a pincode, return the cheapest matching in-stock price nearby, or `null`.
+The app then keeps its own estimate when it gets `null`, so a failure here never breaks the UI.
 
-## Why a backend is mandatory
-ONDC has no simple "API key". A buyer app (BAP) must be **registered with the ONDC registry** (staging first),
-sign every request with an **ed25519 key pair** (Authorization header), and host a public HTTPS callback
-(`/on_search`). Search is **asynchronous**: you POST `/search` to the gateway, sellers answer later by calling your
-`/on_search`. So the browser can never call ONDC directly, and secrets must live in AWS Secrets Manager.
+```
+GET /prices/search?q=Amul%20Taaza%20Milk%201%20L&pincode=411005
+200 { "price": 54, "matchedName": "...", "seller": "...", "source": "ondc", "fetchedAt": 1760000000000 }   or   null
+400 { "error": "..." }
+```
 
-## Flow to implement
-1. `GET /prices/search` -> check DynamoDB cache (`PK=PRICE#<pincode>#<normalized q>`, TTL ~10 min); return if hit.
-2. Build a Beckn `search` (domain `ONDC:RET10` grocery; `location.gps`/`area_code` = pincode; `intent.item.descriptor.name` = q),
-   sign it, POST to the ONDC gateway.
-3. `POST /on_search` (separate Lambda behind API Gateway) verifies the signature, picks the cheapest matching
-   `catalog.providers[].items[]` (`price.value`), and writes it to the cache.
-4. The search handler waits briefly (~2-3 s) for the cache to fill, else returns `null` (the frontend then keeps its estimate).
+## Layout
+| File | What it does | Needs network? |
+|---|---|---|
+| `src/matching.ts` | pack-size parsing (`1 kg` = 1000 g), name matching, cheapest-offer pick with unit-price scaling | no |
+| `src/service.ts` | cache, provider timeout, waiting for async callbacks, never throws | no |
+| `src/cache.ts` | `MemoryCache` (tests) and `DynamoCache` (AWS, TTL) | DynamoDB |
+| `src/providers/sample.ts` | fake listings so everything runs with no ONDC access (**default**) | no |
+| `src/providers/aggregator.ts` | adapter for an aggregator REST API (**edit one function when a provider is chosen**) | yes |
+| `src/providers/beckn.ts` | direct ONDC: request signing, search message, callback parsing and verification | yes |
+| `src/onSearch.ts` | `POST /ondc/on_search` callback for direct ONDC | yes |
+| `src/handler.ts` | the API entry point, reads config from environment variables | |
+| `template.yaml` | AWS SAM template: 2 Lambdas, DynamoDB table with TTL, API throttling | |
 
-## Needs from the team (blocking)
-- ONDC participant onboarding: subscriber ID, unique key ID, signing + encryption key pair, registry environment (staging/preprod/prod)
-- A public HTTPS subscriber URL (API Gateway) for `/on_search` and `/on_subscribe`
-- Current ONDC retail API spec version to target (check the official ONDC protocol-specs repo; don't rely on this file)
-- Decision: integrate directly, or use an ONDC-certified aggregator/seller-app provider that exposes a plain REST API (faster to ship)
+Pick the provider with the `Provider` parameter: `sample` (default), `aggregator`, `beckn`.
 
-Never commit keys. Store in Secrets Manager; the frontend only ever knows `VITE_API_BASE_URL`.
+## Run the tests (no AWS needed)
+```powershell
+npm test                    # from the repo's app folder; includes these tests
+npm run typecheck:backend
+```
+
+## Deploy
+Needs an AWS account and the [AWS SAM CLI](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html). From `backend/ondc-search`:
+```powershell
+sam build
+sam deploy --guided          # first time; keep Provider=sample to test the wiring
+```
+Copy the `ApiBase` output into the frontend `.env.local` (`VITE_API_BASE_URL`) and set `VITE_PRICE_PROVIDER=ondc`.
+Set `AllowedOrigin` to the real site URL before going public.
+
+## Using an aggregator
+1. Store the API key: `aws secretsmanager create-secret --name frostcart/aggregator-key --secret-string "<key>"`.
+2. Open `src/providers/aggregator.ts`. Change **only** the request line and `mapAggregatorResponse` to match the provider's docs. Add a test with one of their real sample responses in `src/service.test.ts`.
+3. Redeploy with `Provider=aggregator`, `AggregatorUrl=...`, `AggregatorSecretId=frostcart/aggregator-key`.
+
+## Direct ONDC checklist (not done, nothing here has run against the real network)
+The signing, search message and callback parsing are written and unit tested offline against self-generated keys.
+Before it can work for real, someone must:
+1. Register as a buyer app (BAP) with ONDC (staging first) and get a subscriber id, unique key id and signing keys. Official docs: the ONDC developer guide and [ONDC-Official/ondc-sdk](https://github.com/ONDC-Official/ondc-sdk).
+2. Put the signing seed in Secrets Manager (base64 of the 32-byte ed25519 seed) and set `BecknKeySecretId`.
+3. Host the public callback URL on a domain you control, and implement ONDC's **`/on_subscribe`** endpoint plus the **site verification file**. ONDC calls these to prove you own the domain; they are *not* implemented here.
+4. Confirm against staging: the gateway URL, domain code (`ONDC:RET10`), city code (`std:020` for Pune), core version, and the exact `search` fields their validator expects. Adjust `buildSearch` if the validator complains.
+5. Confirm the registry `/lookup` request/response shape in `lookupPublicKey` (used to verify callbacks).
+6. Run ONDC's certification/log-submission steps before production.
+
+Signature verification of callbacks is on by default. Only set `VERIFY_SIGNATURES=false` on a private test stack.
