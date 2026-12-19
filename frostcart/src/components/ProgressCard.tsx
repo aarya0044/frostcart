@@ -59,6 +59,21 @@ export default function ProgressCard({ g }: { g: Group }) {
             </span>
           );
         })}
+        {p.groupSizeBonusPct > 0 && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/20 px-3 py-1 text-xs font-semibold text-amber-200 ring-1 ring-amber-400/40">
+            <CheckCircle2 size={12} /> +{p.groupSizeBonusPct}% group-size bonus
+          </span>
+        )}
+        {p.bulkBonusPct > 0 && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-sky-400/20 px-3 py-1 text-xs font-semibold text-sky-200 ring-1 ring-sky-400/40">
+            <CheckCircle2 size={12} /> +{p.bulkBonusPct}% bulk-qty bonus
+          </span>
+        )}
+        {p.couponCode && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-mint-400/20 px-3 py-1 text-xs font-semibold text-mint-200 ring-1 ring-mint-400/40">
+            <CheckCircle2 size={12} /> Coupon {p.couponCode} applied
+          </span>
+        )}
       </div>
       {g.status !== 'open' && (
         <div className="mt-4 flex items-center gap-2 rounded-xl bg-white/10 p-3 text-sm">

@@ -7,7 +7,7 @@
 import { useSyncExternalStore } from 'react';
 import type { Frequency, Group, Role, State, Tier } from '../types';
 import { seedState } from './seed';
-import { addCycle, isOpen, memberSubtotal, payers, progress } from '../lib/rewards';
+import { addCycle, DEMO_COUPONS, DEMO_VENDORS, isOpen, memberSubtotal, payers, progress } from '../lib/rewards';
 
 const KEY = 'frostcart:v1';
 const load = (): State => {
@@ -187,7 +187,11 @@ export const api = {
       if (g.status !== 'closed') return 'Close the order first';
       g.status = 'placed'; g.pickup = {};
       const used = new Set<string>();
-      payers(g).forEach(id => { let c = rcode(4, 'FC-'); while (used.has(c)) c = rcode(4, 'FC-'); used.add(c); g.pickup[id] = { code: c, collected: false }; });
+      payers(g).forEach(id => {
+        let c = rcode(4, 'FC-'); while (used.has(c)) c = rcode(4, 'FC-'); used.add(c); g.pickup[id] = { code: c, collected: false };
+        const member = s.users.find(u => u.id === id);
+        if (member) member.loyaltyPoints = (member.loyaltyPoints ?? 0) + Math.max(5, Math.floor(memberSubtotal(g, id) / 100));
+      });
     });
   },
   setPayment(gid: string, uid: string, status: 'pending' | 'paid') {
@@ -229,10 +233,49 @@ export const api = {
       if (g.kind !== 'permanent' || !g.frequency) return 'Only permanent groups have cycles';
       if (g.status === 'open') return 'Close the current cycle first';
       const p = progress(g);
-      g.history.push({ cycle: g.cycle, closedOn: new Date().toISOString(), total: p.total, discountPct: p.discountPct, items: g.items.length, members: payers(g).length });
+      g.history.push({ cycle: g.cycle, closedOn: new Date().toISOString(), total: p.total, discountPct: p.discountPct, items: g.items.length, members: payers(g).length, savedItems: [...g.items] });
       let next = addCycle(g.closesAt, g.frequency);
       while (next.getTime() <= Date.now()) next = addCycle(next.toISOString(), g.frequency);
-      g.cycle += 1; g.closesAt = next.toISOString(); g.status = 'open'; g.items = []; g.payments = {}; g.pickup = {};
+      g.cycle += 1; g.closesAt = next.toISOString(); g.status = 'open'; g.items = []; g.payments = {}; g.pickup = {}; g.appliedCoupon = null; g.lastReminderAt = null;
+    });
+  },
+  applyCoupon(gid: string, code: string | null) {
+    return mutate(s => {
+      const u = meOf(s); const g = find(s, gid); if (!u || !g) return 'Group not found';
+      if (!g.memberIds.includes(u.id)) return 'Join the group first';
+      if (g.status !== 'open') return 'Coupons are locked once the order closes';
+      if (!code) { g.appliedCoupon = null; return; }
+      const c = DEMO_COUPONS.find(x => x.code === code.trim().toUpperCase());
+      if (!c) return 'Invalid coupon code';
+      if (c.kind === 'vendor' && !g.vendorId) return 'Assign a local vendor first to use this coupon';
+      g.appliedCoupon = c.code;
+    });
+  },
+  assignVendor(gid: string, vendorId: string | null, fulfillment: 'pickup' | 'delivery' = 'pickup') {
+    return mutate(s => {
+      const g = hostGroup(s, gid); if (typeof g === 'string') return g;
+      if (g.status !== 'open') return 'Cannot change vendor after closing';
+      if (vendorId && !DEMO_VENDORS.some(v => v.id === vendorId)) return 'Vendor not found';
+      g.vendorId = vendorId; g.fulfillment = fulfillment;
+    });
+  },
+  sendReminder(gid: string) {
+    return mutate(s => {
+      const g = hostGroup(s, gid); if (typeof g === 'string') return g;
+      if (g.status !== 'open') return 'Order is already closed';
+      g.lastReminderAt = new Date().toISOString();
+    });
+  },
+  repeatCycle(gid: string, cycleNum: number) {
+    return mutate(s => {
+      const u = meOf(s); const g = find(s, gid); if (!u || !g) return 'Group not found';
+      if (!g.memberIds.includes(u.id)) return 'Join the group first';
+      if (!isOpen(g)) return 'The cart is frozen';
+      const rec = g.history.find(h => h.cycle === cycleNum);
+      if (!rec || !rec.savedItems?.length) return 'No saved items found for this cycle';
+      const mine = rec.savedItems.filter(i => i.userId === u.id);
+      const source = mine.length ? mine : rec.savedItems;
+      source.forEach(i => g.items.push({ id: 'i' + rid(), userId: u.id, name: i.name, qty: i.qty, price: i.price }));
     });
   },
 };

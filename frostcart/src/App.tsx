@@ -9,6 +9,7 @@ import GroupDetail from './pages/GroupDetail';
 import Permanent from './pages/Permanent';
 import Schedule from './pages/Schedule';
 import Profile from './pages/Profile';
+import Vendors from './pages/Vendors';
 
 export default function App() {
   return (
@@ -24,6 +25,7 @@ export default function App() {
           <Route path="groups/:id" element={<GroupDetail />} />
           <Route path="permanent" element={<Permanent />} />
           <Route path="permanent/:id" element={<Schedule />} />
+          <Route path="vendors" element={<Vendors />} />
           <Route path="profile" element={<Profile />} />
         </Route>
         <Route path="*" element={<Navigate to="/" />} />
