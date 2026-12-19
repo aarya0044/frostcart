@@ -50,14 +50,44 @@ const QUICK_ITEMS = [
   { name: 'Red Onions 2kg', price: 75 },
 ];
 
+const PRICE_HINTS: [RegExp, number][] = [
+  [/lays|kurkure|chips|bingo|doritos/i, 20],
+  [/maggi|noodle|yippee/i, 28],
+  [/biscuit|oreo|parle|good day|marie/i, 30],
+  [/milk|taaza|doodh/i, 54],
+  [/bread|pav|bun/i, 45],
+  [/egg/i, 58],
+  [/curd|dahi|yogurt/i, 40],
+  [/paneer/i, 95],
+  [/butter|amul/i, 56],
+  [/cheese/i, 120],
+  [/atta|flour/i, 245],
+  [/rice|basmati/i, 460],
+  [/dal|toor|moong|masoor/i, 160],
+  [/oil|ghee/i, 145],
+  [/sugar|salt/i, 45],
+  [/tea|chai/i, 130],
+  [/coffee/i, 180],
+  [/tomato|onion|potato|aloo|pyaz/i, 40],
+  [/apple|banana|fruit|mango/i, 80],
+  [/coke|pepsi|sprite|juice|frooti/i, 40],
+];
+
+function estimatePrice(name: string): string {
+  const n = name.trim();
+  if (!n) return '';
+  for (const [re, p] of PRICE_HINTS) if (re.test(n)) return String(p);
+  return '50';
+}
+
 export default function CartPanel({ g, meId }: { g: Group; meId: string }) {
   const s = useStore();
   const frozen = !isOpen(g); const member = g.memberIds.includes(meId); const paused = g.pausedIds.includes(meId);
-  const [f, setF] = useState({ name: '', qty: '1', price: '' }); const [err, setErr] = useState<string | null>(null);
+  const [f, setF] = useState({ name: '', qty: '1', price: '' }); const [manualPrice, setManualPrice] = useState(false); const [err, setErr] = useState<string | null>(null);
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const r = api.addItem(g.id, { name: f.name, qty: Number(f.qty), price: Number(f.price) });
-    setErr(r); if (!r) setF({ name: '', qty: '1', price: '' });
+    setErr(r); if (!r) { setF({ name: '', qty: '1', price: '' }); setManualPrice(false); }
   };
   const groups = g.memberIds.map(id => ({ user: s.users.find(u => u.id === id)!, items: g.items.filter(i => i.userId === id) })).filter(x => x.user && x.items.length);
   return (
@@ -85,9 +115,9 @@ export default function CartPanel({ g, meId }: { g: Group; meId: string }) {
             </div>
           </div>
           <form onSubmit={submit} className="grid gap-3 border-t border-ice-100 pt-3 sm:grid-cols-[1fr_90px_130px_auto] sm:items-end">
-            <Field label="Product" placeholder="e.g. Basmati rice 5 kg" value={f.name} onChange={e => setF({ ...f, name: e.target.value })} />
+            <Field label="Product" placeholder="e.g. Basmati rice 5 kg" value={f.name} onChange={e => { const name = e.target.value; setF(prev => ({ ...prev, name, price: manualPrice ? prev.price : estimatePrice(name) })); }} />
             <Field label="Qty" type="number" min={1} value={f.qty} onChange={e => setF({ ...f, qty: e.target.value })} />
-            <Field label="Est. price (₹)" type="number" min={1} value={f.price} onChange={e => setF({ ...f, price: e.target.value })} />
+            <Field label="Est. price (₹)" type="number" min={1} value={f.price} onChange={e => { setManualPrice(true); setF({ ...f, price: e.target.value }); }} />
             <Button type="submit">Add item</Button>
           </form>
           {err && <div className="mt-3"><Notice>{err}</Notice></div>}
