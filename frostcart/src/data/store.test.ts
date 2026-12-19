@@ -131,6 +131,15 @@ describe('order lifecycle', () => {
   it('cannot place before closing', () => { expect(api.markPlaced(mk().id!)).toMatch(/Close the order first/); });
 });
 
+describe('loyalty points', () => {
+  it('are awarded once, when the whole order completes', () => {
+    const id = mk().id!; api.addItem(id, { name: 'A', qty: 1, price: 1500 }); api.closeOrder(id); api.markPlaced(id);
+    const pts = () => st().users.find(u => u.id === me())!.loyaltyPoints ?? 0; const before = pts();
+    api.markCollected(id, me(), true); const after = pts(); expect(after).toBe(before + 15);
+    api.markCollected(id, me(), false); api.markCollected(id, me(), true); expect(pts()).toBe(after);
+  });
+});
+
 describe('repeat order (full cycle)', () => {
   // demo user hosts a monthly club with items from demo + Riya, closes it, starts cycle 2.
   const setup = () => {
@@ -155,6 +164,9 @@ describe('repeat order (full cycle)', () => {
   it('pressing Repeat twice does not double the cart', () => {
     const id = setup(); api.repeatCycle(id, 1); api.repeatCycle(id, 1);
     expect(mine(id, me())).toHaveLength(1);
+  });
+  it('a second press reports that the items are already there', () => {
+    const id = setup(); api.repeatCycle(id, 1); expect(api.repeatCycle(id, 1)).toMatch(/already in your cart/);
   });
   it('next cycle date moves forward and the cart is emptied', () => {
     const id = setup(); const g = st().groups.find(x => x.id === id)!; expect(g.items).toHaveLength(0);

@@ -17,7 +17,7 @@ export const DEMO_COUPONS: Coupon[] = [
 
 export const DEMO_VENDORS: Vendor[] = [
   {
-    id: 'v1', name: 'FreshMart Kirana & Staples', area: 'Indiranagar 100ft Rd', rating: 4.8,
+    id: 'v1', name: 'FreshMart Kirana & Staples', area: 'FC Road, Shivajinagar', rating: 4.8,
     fulfillment: ['pickup', 'delivery'], dealBadge: 'Up to 12% bulk savings', minOrder: 1000,
     products: [
       { id: 'vp1', name: 'Aashirvaad Atta (10kg)', unit: '10 kg', price: 480, groupPrice: 435, minBulkQty: 3 },
@@ -26,7 +26,7 @@ export const DEMO_VENDORS: Vendor[] = [
     ],
   },
   {
-    id: 'v2', name: 'GreenBasket Organics', area: 'Koramangala 4th Block', rating: 4.7,
+    id: 'v2', name: 'GreenBasket Organics', area: 'Model Colony, Shivajinagar', rating: 4.7,
     fulfillment: ['delivery'], dealBadge: 'Free society gate delivery', minOrder: 1200,
     products: [
       { id: 'vp4', name: 'Organic Farm Eggs (30 pack)', unit: '30 pcs', price: 290, groupPrice: 255, minBulkQty: 3 },
@@ -35,7 +35,7 @@ export const DEMO_VENDORS: Vendor[] = [
     ],
   },
   {
-    id: 'v3', name: 'Metro Bulk Wholesale', area: 'HSR Sector 2', rating: 4.6,
+    id: 'v3', name: 'Metro Bulk Wholesale', area: 'Deccan Gymkhana', rating: 4.6,
     fulfillment: ['pickup', 'delivery'], dealBadge: 'Hostel & PG bulk rates', minOrder: 1500,
     products: [
       { id: 'vp7', name: 'Basmati Rice Classic (5kg)', unit: '5 kg', price: 520, groupPrice: 460, minBulkQty: 3 },
@@ -45,6 +45,8 @@ export const DEMO_VENDORS: Vendor[] = [
   },
 ];
 
+/** plural(1,'benefit') -> '1 benefit', plural(2,'benefit') -> '2 benefits' */
+export const plural = (n: number, one: string, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 export const inr = (n: number) => '₹' + Math.round(n).toLocaleString('en-IN');
 export const initials = (name: string) => name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
 export const fmtDate = (iso: string) =>
@@ -54,7 +56,11 @@ export const toLocalInput = (iso: string) => {
 };
 export function addCycle(iso: string, f: Frequency): Date {
   const d = new Date(iso);
-  if (f === 'weekly') d.setDate(d.getDate() + 7); else d.setMonth(d.getMonth() + 1);
+  if (f === 'weekly') { d.setDate(d.getDate() + 7); return d; }
+  // Monthly: keep the same day, but clamp to the last day of a shorter month (31 Jan -> 28 Feb, not 3 Mar).
+  const day = d.getDate();
+  d.setDate(1); d.setMonth(d.getMonth() + 1);
+  d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
   return d;
 }
 
@@ -82,6 +88,8 @@ export function progress(g: Group) {
   const couponFlat = couponEligible && coupon.flatOff ? coupon.flatOff : 0;
 
   const discountPct = Math.min(30, tierDiscountPct + groupSizeBonusPct + bulkBonusPct + couponPct);
+  // What the *total* discount would be once the next tier is reached (tier + bonuses + coupon), so the UI can be honest about it.
+  const nextDiscountPct = next ? Math.min(30, Math.max(tierDiscountPct, next.discountPct) + groupSizeBonusPct + bulkBonusPct + couponPct) : discountPct;
   const discountAmount = Math.min(total, (total * discountPct) / 100 + couponFlat);
   const payable = Math.max(0, total - discountAmount);
 
@@ -90,7 +98,7 @@ export function progress(g: Group) {
     tierDiscountPct, groupSizeBonusPct, bulkBonusPct,
     couponCode: couponEligible ? coupon.code : null,
     couponDiscount: couponEligible ? (total * couponPct) / 100 + couponFlat : 0,
-    discountPct, discountAmount, payable,
+    discountPct, nextDiscountPct, discountAmount, payable,
   };
 }
 export const memberDue = (g: Group, uid: string) => {

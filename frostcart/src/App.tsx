@@ -10,6 +10,7 @@ import Permanent from './pages/Permanent';
 import Schedule from './pages/Schedule';
 import Profile from './pages/Profile';
 import Vendors from './pages/Vendors';
+import Credits from './pages/Credits';
 
 export default function App() {
   return (
@@ -17,6 +18,7 @@ export default function App() {
       <div className="noise" aria-hidden />
       <Routes>
         <Route path="/" element={<Landing />} />
+        <Route path="/credits" element={<Credits />} />
         <Route path="/login" element={<Auth mode="login" />} />
         <Route path="/register" element={<Auth mode="register" />} />
         <Route path="/app" element={<Layout />}>

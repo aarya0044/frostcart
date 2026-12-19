@@ -18,15 +18,15 @@ Photos from Wikimedia Commons under the licences shown. Not endorsed by the auth
 | products/iodised-salt.jpg | Salt shaker on white background.jpg | Dubravko Sorić SoraZG on Flickr | CC BY 2.0 | [page](https://commons.wikimedia.org/wiki/File:Salt_shaker_on_white_background.jpg) |
 | products/tomatoes.jpg | Tomato je.jpg | Softeis | CC BY-SA 3.0 | [page](https://commons.wikimedia.org/wiki/File:Tomato_je.jpg) |
 | products/red-onions.jpg | Red Onions.jpg | Gaurav Dhwaj Khadka | CC BY-SA 4.0 | [page](https://commons.wikimedia.org/wiki/File:Red_Onions.jpg) |
-| products/potatoes.jpg | Potato sprout, January 23, 2006.jpg | unknown | CC BY-SA 2.0 | [page](https://commons.wikimedia.org/wiki/File:Potato_sprout,_January_23,_2006.jpg) |
+| products/potatoes.jpg | Russet potato cultivar with sprouts.jpg | ZooFari | Public domain | [page](https://commons.wikimedia.org/wiki/File:Russet_potato_cultivar_with_sprouts.jpg) |
 | products/bananas.jpg | Bunch of bananas on sale.jpg | Wilfredo Rodríguez (Wilfredor) | CC0 | [page](https://commons.wikimedia.org/wiki/File:Bunch_of_bananas_on_sale.jpg) |
-| products/maggi-noodles.jpg | Multi-flavor vegetable instant noodles.jpg | Fumikas Sagisavas | CC0 | [page](https://commons.wikimedia.org/wiki/File:Multi-flavor_vegetable_instant_noodles.jpg) |
+| products/maggi-noodles.jpg | Nanjiecun Beijing Instant Noodles (20200328101953).jpg | N509FZ | CC BY-SA 4.0 | [page](https://commons.wikimedia.org/wiki/File:Nanjiecun_Beijing_Instant_Noodles_(20200328101953).jpg) |
 | products/parle-g-biscuits.jpg | Parle-G.jpg | travelwayoflife | CC BY-SA 2.0 | [page](https://commons.wikimedia.org/wiki/File:Parle-G.jpg) |
 | products/lays-classic.jpg | Potato-Chips.jpg | Evan-Amos          for those who dont know, this guy wrote t | Public domain | [page](https://commons.wikimedia.org/wiki/File:Potato-Chips.jpg) |
 | products/tata-tea-gold.jpg | Zhu-Ye-Qing-Tea-03.jpg | CEphoto, Uwe Aranas | CC BY-SA 4.0 | [page](https://commons.wikimedia.org/wiki/File:Zhu-Ye-Qing-Tea-03.jpg) |
-| products/nescafe-classic.jpg | A small cup of coffee.JPG | Julius Schorzman | CC BY-SA 2.0 | [page](https://commons.wikimedia.org/wiki/File:A_small_cup_of_coffee.JPG) |
+| products/nescafe-classic.jpg | Instant coffee.jpg | Editor at Large | CC BY-SA 2.5 | [page](https://commons.wikimedia.org/wiki/File:Instant_coffee.jpg) |
 | products/real-fruit-juice.jpg | Fruit juices in bottles.jpg | Challiyan | CC BY-SA 4.0 | [page](https://commons.wikimedia.org/wiki/File:Fruit_juices_in_bottles.jpg) |
-| products/surf-excel-detergent.jpg | Détergents, adoucisseurs pour machine à laver Washing machine detergents france 2019.jpg | Lamiot | CC BY-SA 4.0 | [page](https://commons.wikimedia.org/wiki/File:D%C3%A9tergents,_adoucisseurs_pour_machine_%C3%A0_laver_Washing_machine_detergents_france_2019.jpg) |
+| products/surf-excel-detergent.jpg | Pralni prašek.JPG | Uncy at Slovenian Wikipedia | Public domain | [page](https://commons.wikimedia.org/wiki/File:Pralni_pra%C5%A1ek.JPG) |
 | products/dishwash-liquid.jpg | FairyBottles.jpg | Kristian Ovaska | CC BY-SA 2.5 | [page](https://commons.wikimedia.org/wiki/File:FairyBottles.jpg) |
 | products/toilet-paper.jpg | Stacked rolls of toilet paper, Tunnicliff's Tavern (77209).jpg | Ser Amantio di Nicolao | CC BY-SA 4.0 | [page](https://commons.wikimedia.org/wiki/File:Stacked_rolls_of_toilet_paper,_Tunnicliff%27s_Tavern_(77209).jpg) |
 | produce.jpg | Vegetable Stall, Brigg Market - geograph.org.uk - 1725905.jpg | David Wright | CC BY-SA 2.0 | [page](https://commons.wikimedia.org/wiki/File:Vegetable_Stall,_Brigg_Market_-_geograph.org.uk_-_1725905.jpg) |

@@ -20,7 +20,7 @@ function Photo({ src, label, tone, className = '' }: { src: string; label: strin
     <div className={`relative overflow-hidden ${tone} ${className}`}>
       {ok
         ? <img src={src} alt={label} loading="lazy" onError={() => setOk(false)} className="absolute inset-0 h-full w-full object-cover" />
-        : <span className="tracked absolute inset-0 grid place-items-center px-4 text-center text-[10px] text-forest/60">Photo · {label}</span>}
+        : <span className="tracked absolute inset-0 grid place-items-center px-4 text-center text-xs text-forest/85">Photo · {label}</span>}
     </div>
   );
 }
@@ -58,21 +58,21 @@ export default function Landing() {
         <Link to="/" className="text-lg font-bold uppercase tracking-tight text-forest">-FrostCart</Link>
         <nav className="hidden rounded-full border border-white/20 bg-[#ffffff1a] px-2 py-1.5 backdrop-blur-[20px] md:flex">
           {[['How it works', '#how'], ['The shelf', '#shelf'], ['Join', '#join']].map(([l, h]) => (
-            <a key={h} href={h} className="rounded-full px-5 py-2 text-[10px] font-bold uppercase tracking-[0.25em] text-forest transition-colors duration-[1200ms] hover:bg-forest hover:text-cream" style={{ transitionTimingFunction: 'var(--ease)' }}>{l}</a>
+            <a key={h} href={h} className="rounded-full px-5 py-2 text-xs font-bold uppercase tracking-[0.25em] text-forest transition-colors duration-[1200ms] hover:bg-forest hover:text-cream" style={{ transitionTimingFunction: 'var(--ease)' }}>{l}</a>
           ))}
         </nav>
         <div className="col-start-3 flex items-center justify-end gap-3">
-          <Link to="/login" className="tracked text-[10px] text-forest">Log in</Link>
-          <Link to="/register" className="tracked rounded-full bg-white px-4 py-2 text-[10px] text-forest">Start a group</Link>
+          <Link to="/login" className="tracked whitespace-nowrap text-xs text-forest">Log in</Link>
+          <Link to="/register" className="tracked whitespace-nowrap rounded-full bg-white px-3 py-2 text-xs text-forest sm:px-4"><span className="sm:hidden">Start</span><span className="hidden sm:inline">Start a group</span></Link>
         </div>
       </header>
 
       {/* Hero */}
       <section className="relative flex min-h-screen flex-col justify-between overflow-hidden px-5 pb-20 pt-24 md:px-10">
         <div className="pointer-events-none absolute inset-0">
-          <div style={par(-3)} className="absolute left-[4%] top-[12%] w-[22vw] max-w-[260px]"><div className="float"><Photo src="/images/staples.jpg" label="staples" tone="bg-moss" className="aspect-[4/5] rounded-[3rem] forest-shadow" /></div></div>
-          <div style={par(4)} className="absolute right-[8%] top-[18%] w-[18vw] max-w-[220px]"><div className="float" style={{ animationDelay: '-2s' }}><Photo src="/images/produce.jpg" label="fresh produce" tone="bg-olive" className="aspect-square rounded-[3rem] forest-shadow" /></div></div>
-          <div style={par(-5)} className="absolute bottom-[20%] right-[24%] w-[14vw] max-w-[170px]"><div className="float" style={{ animationDelay: '-4s' }}><Photo src="/images/dairy.jpg" label="dairy" tone="bg-cream" className="aspect-[4/5] rounded-[3rem] forest-shadow" /></div></div>
+          <div style={par(-3)} className="absolute left-[4%] top-[10%] w-[clamp(6.5rem,24vw,16rem)]"><div className="float"><Photo src="/images/staples.jpg" label="staples" tone="bg-moss" className="aspect-[4/5] rounded-[3rem] forest-shadow" /></div></div>
+          <div style={par(4)} className="absolute right-[6%] top-[14%] w-[clamp(5.5rem,19vw,14rem)]"><div className="float" style={{ animationDelay: '-2s' }}><Photo src="/images/produce.jpg" label="fresh produce" tone="bg-olive" className="aspect-square rounded-[3rem] forest-shadow" /></div></div>
+          <div style={par(-5)} className="absolute bottom-[20%] right-[24%] hidden w-[14vw] max-w-[170px] md:block"><div className="float" style={{ animationDelay: '-4s' }}><Photo src="/images/dairy.jpg" label="dairy" tone="bg-cream" className="aspect-[4/5] rounded-[3rem] forest-shadow" /></div></div>
         </div>
         <div className="relative flex flex-1 items-center">
           <h1 className="font-display text-[min(19vw,38vh)] uppercase leading-[0.75] tracking-[-0.05em] text-forest" aria-label="FrostCart">
@@ -80,20 +80,20 @@ export default function Landing() {
           </h1>
         </div>
         <div className="relative grid gap-6 md:grid-cols-[1fr_1fr_auto] md:items-end">
-          <p className="max-w-sm text-sm leading-relaxed">Order together. Save together. Combine your society, hostel or flat's groceries into one group order.</p>
+          <p className="max-w-sm text-sm leading-relaxed">Order together. Save together. Combine your society, hostel or flatmates' groceries into one group order.</p>
           <p className="max-w-sm text-sm leading-relaxed">Unlock shared discounts as the cart grows, then split the bill fairly and pick up with a code.</p>
-          <div className="tracked text-[10px] md:text-right"><p>Pune, India</p><p className="mt-1 opacity-60">411005</p></div>
+          <div className="tracked text-xs md:text-right"><p>Pune, India</p><p className="mt-1 opacity-80">411005</p></div>
         </div>
       </section>
 
       {/* How it works */}
       <section id="how" className="-mt-12 rounded-t-[5rem] bg-moss px-5 pb-24 pt-20 md:px-10">
-        <Reveal><p className="tracked text-[10px]">How it works</p></Reveal>
+        <Reveal><p className="tracked text-xs">How it works</p></Reveal>
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map(([t, d], i) => (
             <Reveal key={t} delay={i * 0.08}>
               <div className="h-full rounded-[2.5rem] bg-cream p-8 forest-shadow">
-                <p className="tracked text-[10px] opacity-60">0{i + 1}</p>
+                <p className="tracked text-xs opacity-80">0{i + 1}</p>
                 <h3 className="mt-10 font-display text-4xl uppercase leading-none">{t}</h3>
                 <p className="mt-4 text-sm leading-relaxed">{d}</p>
               </div>
@@ -107,7 +107,7 @@ export default function Landing() {
         <div className="flex flex-wrap items-end justify-between gap-6">
           <Reveal><h2 className="font-display text-[min(12vw,22vh)] uppercase leading-[0.8] tracking-[-0.04em]">The shelf</h2></Reveal>
           <Reveal delay={0.1}>
-            <button onClick={demo} className="tracked grid h-[clamp(7rem,18vh,10rem)] w-[clamp(7rem,18vh,10rem)] place-items-center rounded-full bg-forest text-[10px] text-cream transition-transform duration-[1200ms] hover:scale-105" style={{ transitionTimingFunction: 'var(--ease)' }}>Try the demo</button>
+            <button onClick={demo} className="tracked grid h-[clamp(7rem,18vh,10rem)] w-[clamp(7rem,18vh,10rem)] place-items-center rounded-full bg-forest text-xs text-cream transition-transform duration-[1200ms] hover:scale-105" style={{ transitionTimingFunction: 'var(--ease)' }}>Try the demo</button>
           </Reveal>
         </div>
         <div className="mt-14 grid gap-6 md:grid-cols-3">
@@ -117,12 +117,12 @@ export default function Landing() {
                 <div className="relative aspect-[4/5] overflow-hidden rounded-[2.5rem]">
                   <Photo src={p.src} label={p.name} tone={p.tone} className="h-full w-full transition-transform duration-[1200ms] group-hover:scale-110" />
                   <div className="absolute inset-0 flex items-end justify-center bg-forest/30 p-6 opacity-0 backdrop-blur-[2px] transition-opacity duration-[1200ms] group-hover:opacity-100" style={{ transitionTimingFunction: 'var(--ease)' }}>
-                    <button onClick={demo} className="tracked translate-y-8 rounded-full bg-white px-7 py-3 text-[10px] tracking-widest text-forest transition-transform duration-[1200ms] group-hover:translate-y-0" style={{ transitionTimingFunction: 'var(--ease)' }}>Quick add</button>
+                    <button onClick={demo} className="tracked translate-y-8 rounded-full bg-white px-7 py-3 text-xs tracking-widest text-forest transition-transform duration-[1200ms] group-hover:translate-y-0" style={{ transitionTimingFunction: 'var(--ease)' }}>Quick add</button>
                   </div>
                 </div>
                 <div className="mt-4 flex items-start justify-between">
-                  <div><p className="font-bold">{p.name}</p><p className="mt-1 text-xs opacity-60">{p.note}</p></div>
-                  <div className="text-right"><p className="tracked text-[10px]">{p.price}</p></div>
+                  <div><p className="font-bold">{p.name}</p><p className="mt-1 text-xs opacity-80">{p.note}</p></div>
+                  <div className="text-right"><p className="tracked text-xs">{p.price}</p></div>
                 </div>
               </div>
             </Reveal>
@@ -136,10 +136,10 @@ export default function Landing() {
           <div className="md:col-span-6">
             <h2 className="font-display text-[clamp(2.75rem,9vh,6rem)] uppercase leading-[0.85]">Get the<br />group going</h2>
             <form onSubmit={e => { e.preventDefault(); if (mail.includes('@')) setSubscribed(true); }} className="mt-10 max-w-md">
-              <label className="tracked text-[10px]" htmlFor="mail">Email for launch updates</label>
+              <label className="tracked text-xs" htmlFor="mail">Email for launch updates</label>
               <input id="mail" type="email" value={mail} onChange={e => setMail(e.target.value)} placeholder="you@example.com" disabled={subscribed}
-                className="mt-3 w-full border-0 border-b border-sage bg-transparent py-3 text-sm uppercase tracking-[0.2em] text-sage outline-none placeholder:text-sage/40" />
-              <p className="mt-3 text-xs opacity-60">{subscribed ? 'Noted. This is a prototype, so nothing was actually sent or stored.' : 'Prototype form: nothing is sent or stored.'}</p>
+                className="mt-3 w-full border-0 border-b border-sage bg-transparent py-3 text-sm uppercase tracking-[0.2em] text-sage outline-none placeholder:text-sage/75" />
+              <p className="mt-3 text-xs opacity-80">{subscribed ? 'Noted. This is a prototype, so nothing was actually sent or stored.' : 'Prototype form: nothing is sent or stored.'}</p>
             </form>
           </div>
           <div className="grid grid-cols-2 gap-8 md:col-span-6 md:pl-16">
@@ -147,12 +147,12 @@ export default function Landing() {
               <li><Link to="/register">Start a group</Link></li><li><Link to="/login">Log in</Link></li><li><button onClick={demo} className="uppercase tracking-[0.3em]">Try the demo</button></li>
             </ul>
             <ul className="space-y-4 text-[11px] font-bold uppercase tracking-[0.3em]">
-              <li><a href="#how">How it works</a></li><li><a href="#shelf">The shelf</a></li><li><a href="#join">Contact</a></li>
+              <li><a href="#how">How it works</a></li><li><a href="#shelf">The shelf</a></li><li><Link to="/credits">Photo credits</Link></li>
             </ul>
           </div>
         </div>
-        <div className="mt-20 flex flex-col gap-3 text-[11px] uppercase tracking-[0.2em] opacity-30 md:flex-row md:justify-between">
-          <p>© FrostCart prototype · <a className="underline" href="/images/CREDITS.md">Photo credits</a></p>
+        <div className="mt-20 flex flex-col gap-3 text-[11px] uppercase tracking-[0.2em] opacity-75 md:flex-row md:justify-between">
+          <p>© FrostCart prototype · <Link className="underline" to="/credits">Photo credits</Link></p>
           <p className="max-w-xl normal-case tracking-normal">Independent coordination layer. Not affiliated with Blinkit, Zepto or Swiggy Instamart. Rewards are demo values. No real payments are processed.</p>
         </div>
       </footer>

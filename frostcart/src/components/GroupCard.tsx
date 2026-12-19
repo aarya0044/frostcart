@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Clock, MapPin, Repeat, Users } from 'lucide-react';
 import type { Group } from '../types';
-import { fmtDate, inr, itemsTotal } from '../lib/rewards';
+import { fmtDate, inr, itemsTotal, plural } from '../lib/rewards';
 import { Badge, Card } from './ui';
 import { MiniProgress } from './ProgressCard';
 
@@ -20,7 +20,7 @@ export default function GroupCard({ g, children, to }: { g: Group; children?: Re
         </div>
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
           <span className="flex items-center gap-1"><MapPin size={12} />{g.location}</span>
-          <span className="flex items-center gap-1"><Users size={12} />{g.memberIds.length} members</span>
+          <span className="flex items-center gap-1"><Users size={12} />{plural(g.memberIds.length, 'member')}</span>
           <span className="flex items-center gap-1"><Clock size={12} />{g.kind === 'permanent' ? 'Next' : 'Closes'} {fmtDate(g.closesAt)}</span>
         </div>
         <div className="flex items-baseline justify-between"><span className="text-xl font-extrabold">{inr(itemsTotal(g))}</span><span className="text-xs text-slate-400">committed</span></div>

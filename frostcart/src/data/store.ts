@@ -40,8 +40,8 @@ function cleanTiers(t: Tier[]): Tier[] | string {
   if (!t.length) return 'Add at least one reward tier';
   const seen = new Set<number>();
   for (const x of t) {
-    if (!(x.threshold > 0)) return 'Each threshold must be greater than ₹0';
-    if (x.discountPct < 0 || x.discountPct > 50) return 'Discount must be between 0% and 50%';
+    if (!Number.isFinite(x.threshold) || !(x.threshold > 0)) return 'Each threshold must be greater than ₹0';
+    if (!Number.isFinite(x.discountPct) || x.discountPct < 0 || x.discountPct > 50) return 'Discount must be between 0% and 50%';
     if (seen.has(x.threshold)) return 'Two tiers share the same threshold';
     seen.add(x.threshold);
   }
@@ -143,8 +143,8 @@ export const api = {
       if (!isOpen(g)) return 'The cart is frozen';
       if (!i.name.trim()) return 'Enter a product name';
       if (!Number.isInteger(i.qty) || i.qty < 1 || i.qty > 99) return 'Quantity must be a whole number from 1 to 99';
-      if (!(i.price > 0)) return 'Enter an estimated price above ₹0';
-      it.name = i.name.trim(); it.qty = i.qty; it.price = i.price;
+      if (!(i.price > 0) || i.price > 100000) return 'Enter an estimated price above ₹0';
+      it.name = i.name.trim(); it.qty = i.qty; it.price = Math.round(i.price * 100) / 100;
     });
   },
   removeItem(gid: string, itemId: string) {
@@ -189,8 +189,6 @@ export const api = {
       const used = new Set<string>();
       payers(g).forEach(id => {
         let c = rcode(4, 'FC-'); while (used.has(c)) c = rcode(4, 'FC-'); used.add(c); g.pickup[id] = { code: c, collected: false };
-        const member = s.users.find(u => u.id === id);
-        if (member) member.loyaltyPoints = (member.loyaltyPoints ?? 0) + Math.max(5, Math.floor(memberSubtotal(g, id) / 100));
       });
     });
   },
@@ -209,6 +207,14 @@ export const api = {
       if (!g.pickup[uid]) return 'No pickup code for this member';
       g.pickup[uid].collected = collected;
       g.status = Object.values(g.pickup).every(p => p.collected) ? 'completed' : 'placed';
+      // Loyalty points are earned once, when the whole order is completed (not when it is merely placed).
+      if (g.status === 'completed' && !g.pointsAwarded) {
+        g.pointsAwarded = true;
+        payers(g).forEach(id => {
+          const member = s.users.find(u => u.id === id);
+          if (member) member.loyaltyPoints = (member.loyaltyPoints ?? 0) + Math.max(5, Math.floor(memberSubtotal(g, id) / 100));
+        });
+      }
     });
   },
 
@@ -236,13 +242,12 @@ export const api = {
       g.history.push({ cycle: g.cycle, closedOn: new Date().toISOString(), total: p.total, discountPct: p.discountPct, items: g.items.length, members: payers(g).length, savedItems: [...g.items] });
       let next = addCycle(g.closesAt, g.frequency);
       while (next.getTime() <= Date.now()) next = addCycle(next.toISOString(), g.frequency);
-      g.cycle += 1; g.closesAt = next.toISOString(); g.status = 'open'; g.items = []; g.payments = {}; g.pickup = {}; g.appliedCoupon = null; g.lastReminderAt = null;
+      g.cycle += 1; g.closesAt = next.toISOString(); g.status = 'open'; g.items = []; g.payments = {}; g.pickup = {}; g.appliedCoupon = null; g.lastReminderAt = null; g.pointsAwarded = false;
     });
   },
   applyCoupon(gid: string, code: string | null) {
     return mutate(s => {
-      const u = meOf(s); const g = find(s, gid); if (!u || !g) return 'Group not found';
-      if (!g.memberIds.includes(u.id)) return 'Join the group first';
+      const g = hostGroup(s, gid); if (typeof g === 'string') return g;
       if (g.status !== 'open') return 'Coupons are locked once the order closes';
       if (!code) { g.appliedCoupon = null; return; }
       const c = DEMO_COUPONS.find(x => x.code === code.trim().toUpperCase());
@@ -273,9 +278,13 @@ export const api = {
       if (!isOpen(g)) return 'The cart is frozen';
       const rec = g.history.find(h => h.cycle === cycleNum);
       if (!rec || !rec.savedItems?.length) return 'No saved items found for this cycle';
-      const mine = rec.savedItems.filter(i => i.userId === u.id);
-      const source = mine.length ? mine : rec.savedItems;
-      source.forEach(i => g.items.push({ id: 'i' + rid(), userId: u.id, name: i.name, qty: i.qty, price: i.price }));
+      if (g.pausedIds.includes(u.id)) return 'You paused this group — resume to add items';
+      // Only the caller's own items, and never twice: skip anything already in their cart.
+      const have = new Set(g.items.filter(i => i.userId === u.id).map(i => i.name.trim().toLowerCase()));
+      const toAdd = rec.savedItems.filter(i => i.userId === u.id && !have.has(i.name.trim().toLowerCase()));
+      if (!rec.savedItems.some(i => i.userId === u.id)) return 'You had no items in that cycle';
+      if (!toAdd.length) return 'Those items are already in your cart';
+      toAdd.forEach(i => g.items.push({ id: 'i' + rid(), userId: u.id, name: i.name, qty: i.qty, price: i.price }));
     });
   },
 };

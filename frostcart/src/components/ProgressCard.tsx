@@ -37,7 +37,7 @@ export default function ProgressCard({ g }: { g: Group }) {
       </div>
       <div className="mt-5">
         <div className="mb-2 flex justify-between text-sm">
-          <span className="text-ice-200">{p.next ? <>Next: <b className="text-white">{p.next.label}</b> at {inr(p.next.threshold)}</> : 'Top tier reached'}</span>
+          <span className="text-ice-200">{p.next ? <>Next: <b className="text-white">{p.next.label}</b> at {inr(p.next.threshold)}, {p.nextDiscountPct}% off in total</> : 'Top tier reached'}</span>
           <span className="font-bold">{Math.round(p.pct)}%</span>
         </div>
         <div className="h-4 overflow-hidden rounded-full bg-white/15">
@@ -46,9 +46,9 @@ export default function ProgressCard({ g }: { g: Group }) {
         <p className="mt-2 text-sm font-semibold text-sun-400">{p.next ? `${inr(p.remaining)} remaining to unlock` : 'You unlocked every reward'}</p>
       </div>
       <div className="mt-5 grid grid-cols-3 gap-3">
-        {stat(Users, 'members joined', String(g.memberIds.length))}
-        {stat(Package, 'items in cart', String(g.items.length))}
-        {stat(Gift, 'benefits unlocked', String(p.unlocked.length))}
+        {stat(Users, g.memberIds.length === 1 ? 'member joined' : 'members joined', String(g.memberIds.length))}
+        {stat(Package, g.items.length === 1 ? 'item in cart' : 'items in cart', String(g.items.length))}
+        {stat(Gift, p.unlocked.length === 1 ? 'benefit unlocked' : 'benefits unlocked', String(p.unlocked.length))}
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
         {p.tiers.map(t => {
@@ -60,7 +60,7 @@ export default function ProgressCard({ g }: { g: Group }) {
           );
         })}
         {p.groupSizeBonusPct > 0 && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/20 px-3 py-1 text-xs font-semibold text-amber-200 ring-1 ring-amber-400/40">
+          <span className="inline-flex items-center gap-1 rounded-full bg-ice-300/30 px-3 py-1 text-xs font-semibold text-ice-100 ring-1 ring-ice-300/40">
             <CheckCircle2 size={12} /> +{p.groupSizeBonusPct}% group-size bonus
           </span>
         )}

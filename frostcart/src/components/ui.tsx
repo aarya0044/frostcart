@@ -29,7 +29,7 @@ export function Button({ variant = 'primary', size = 'md', loading, className = 
 }
 const tones = { ice: 'bg-ice-100 text-ice-600', mint: 'bg-mint-100 text-mint-700', navy: 'bg-navy-900 text-white', amber: 'bg-sun-100 text-sun-700', gray: 'bg-slate-100 text-slate-600' };
 export const Badge = ({ tone = 'ice', children }: { tone?: keyof typeof tones; children: ReactNode }) =>
-  <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.15em] ${tones[tone]}`}>{children}</span>;
+  <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-[0.15em] ${tones[tone]}`}>{children}</span>;
 
 export const Notice = ({ kind = 'error', children }: { kind?: 'error' | 'ok'; children: ReactNode }) => (
   <div role="alert" className={`flex items-start gap-2 rounded-xl px-3 py-2 text-sm ${kind === 'error' ? 'bg-red-50 text-red-700' : 'bg-mint-50 text-mint-700'}`}>
@@ -48,7 +48,7 @@ export const inputCls = 'w-full rounded-full border border-ice-300 bg-cream/80 p
 export function Field({ label, hint, ...p }: InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.25em] text-forest">{label}</span>
+      <span className="mb-1.5 block text-xs font-bold uppercase tracking-[0.25em] text-forest">{label}</span>
       <input {...p} className={inputCls} />{hint && <span className="mt-1 block text-xs text-slate-500">{hint}</span>}
     </label>
   );

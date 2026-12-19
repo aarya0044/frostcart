@@ -46,11 +46,15 @@ src/
   data/store.ts      localStorage mock backend (api.* + useStore()) — swapped for AWS later
   data/seed.ts       demo users, groups, vendors
   lib/rewards.ts     pure logic: tiers, progress, discounts, per-member dues, consolidated list
+  data/catalog.ts    starter product catalog for the shop view
   lib/prices.ts      price estimator + optional live ONDC price lookup (falls back to estimate)
+  *.test.ts          Vitest unit tests next to the code they cover
   pages/             Landing, Auth, Dashboard, Explore, GroupDetail, Permanent, Vendors, Profile…
   components/        CartPanel, OrderPanel, PaymentsPanel, ProgressCard, TierEditor, ui…
 backend/
   ondc-search/       Lambda skeleton for ONDC price search (not functional yet)
+public/images/       product + hero photos, CREDITS.md
+docs/                ONDC comparison, UI direction, QA report
 ```
 
 Stack: React 18 · TypeScript · Vite · Tailwind CSS · React Router · lucide-react.
@@ -65,19 +69,132 @@ Goal: when a member types an item, replace the local estimate with a **live pric
 - Enable with `VITE_PRICE_PROVIDER=ondc`, `VITE_API_BASE_URL=<API Gateway URL>`, `VITE_DEFAULT_PINCODE=<pincode>`.
 - ONDC is **not** a plain API-key service: it needs buyer-app registration with the ONDC registry, ed25519 request signing and an async `on_search` callback. Credentials stay in the Lambda (AWS Secrets Manager) — never in `VITE_*` variables, which ship to the browser.
 
-## ☁️ AWS migration plan
+## 🏗️ Architecture
+
+### Today: prototype (runs entirely in the browser)
+
+```mermaid
+flowchart LR
+  U["Member / Host / Vendor<br/>(browser tabs)"] --> UI["React app<br/>pages + components"]
+  UI -->|"api.* calls, useStore()"| ST["store.ts<br/>mock backend"]
+  ST <-->|"read / write"| LS[("localStorage")]
+  LS -.->|"storage event<br/>syncs other tabs"| ST
+  UI --> RW["rewards.ts<br/>tiers, bonuses, coupons, dues"]
+  UI --> PR["prices.ts<br/>price estimator"]
+```
+
+Everything is simulated in the browser, so there is no real multi-user, payment or live price data yet.
+
+### Target: AWS with live ONDC prices
+
+```mermaid
+flowchart TB
+  subgraph Client["Browser"]
+    APP["FrostCart web app<br/>React + Vite"]
+  end
+
+  subgraph AWS["AWS (ap-south-1)"]
+    AMP["Amplify Hosting<br/>static site"]
+    COG["Cognito<br/>sign-up, login, roles"]
+    APIGW["API Gateway<br/>REST + WebSocket"]
+    LG["Lambda: groups, cart,<br/>payments, cycles"]
+    LP["Lambda: /prices/search"]
+    DDB[("DynamoDB<br/>groups, members, items, payments")]
+    PC[("DynamoDB<br/>price cache, short TTL")]
+    EB["EventBridge Scheduler"]
+    LR["Lambda: cycle reminders"]
+    SM["Secrets Manager<br/>aggregator API key"]
+  end
+
+  AGG["ONDC aggregator API"]
+  ONDC["ONDC network<br/>local kirana sellers"]
+
+  APP -->|"loads site"| AMP
+  APP -->|"sign in, JWT"| COG
+  APP -->|"HTTPS + JWT"| APIGW
+  APIGW --> LG
+  APIGW --> LP
+  LG <--> DDB
+  DDB -.->|"streams, live updates"| APIGW
+  LP <--> PC
+  LP -->|"reads key"| SM
+  LP -->|"search by pincode"| AGG
+  AGG --> ONDC
+  EB --> LR
+  LR --> DDB
+  LR -.->|"notify host"| APIGW
+```
+
+Why a backend for prices: the aggregator key must never reach the browser, results are cached to save cost and time, and the app falls back to its local estimate if anything is slow or down.
+
+### Live price flow
+
+```mermaid
+sequenceDiagram
+  actor M as Member
+  participant W as Web app
+  participant L as Lambda /prices/search
+  participant C as Price cache
+  participant A as ONDC aggregator
+
+  M->>W: types "atta 5kg"
+  W->>W: shows instant estimate
+  Note over W: waits 600 ms, then asks for a live price
+  W->>L: GET /prices/search?q=atta 5kg&pincode=411005
+  L->>C: lookup
+  alt cached and fresh
+    C-->>L: price
+  else not cached
+    L->>A: search by pincode
+    A-->>L: seller catalogs
+    L->>L: pick cheapest matching item
+    L->>C: store with TTL
+  end
+  L-->>W: price, item, seller (or null)
+  W-->>M: shows "Live price" and seller
+  Note over W,M: on null or error, the estimate stays
+```
+
+### Group order lifecycle
+
+```mermaid
+stateDiagram-v2
+  [*] --> Open: host creates group
+  Open --> Open: members add items, progress and discount update
+  Open --> Closed: host closes order
+  Closed --> Open: host reopens (only if nothing paid)
+  Closed --> Placed: host orders on Blinkit, Zepto, Instamart or a local shop
+  Placed --> Completed: every member collects with pickup code
+  Completed --> Open: recurring club starts next cycle
+  Completed --> [*]
+```
+
+### Prototype to AWS mapping
 
 | Prototype | AWS |
 |---|---|
-| `api.register/login` | Amazon Cognito (`role` as custom attribute) |
-| `api.*` methods | API Gateway (REST) → Lambda, same names/signatures |
+| `api.register/login` | Amazon Cognito (User Pool; `role` as custom attribute) |
+| `api.*` methods | API Gateway (REST) to Lambda, same names and signatures |
 | `State` in localStorage | DynamoDB single table: `PK=GROUP#id, SK=META \| MEMBER#uid \| ITEM#id \| PAY#uid \| CYCLE#n`; GSIs on `code` and `USER#uid` |
 | Cross-tab sync | API Gateway WebSocket or AppSync + DynamoDB Streams |
-| Cycle reminders | EventBridge Scheduler → Lambda (notifies host; never auto-orders or charges) |
-| Live prices | Lambda + DynamoDB price cache + ONDC buyer APIs |
+| Cycle reminders | EventBridge Scheduler to Lambda (notifies host; never auto-orders or charges) |
+| Live prices | Lambda + DynamoDB price cache + ONDC aggregator (see `docs/ONDC-direct-vs-aggregator.md`) |
 | Hosting | AWS Amplify Hosting |
 
 Swap `store.ts` for an `awsClient.ts` exposing the same `api` shape and set `VITE_DATA_MODE=aws`.
+
+## 🧪 Tests
+
+```bash
+npm test          # 69 unit tests (Vitest)
+npm run build     # typecheck + production build
+```
+
+Covers discount tiers, group-size and bulk bonuses, coupons, bill splitting, recurring dates, the price estimator, the product catalog, and the whole data layer (auth, groups, cart rules, host-only actions, order lifecycle, repeat orders, loyalty points). Known faults found by testing are tracked in [`docs/QA-report.md`](docs/QA-report.md).
+
+## 🖼️ Photos
+
+Product and hero photos come from Wikimedia Commons. Credits and licences: [`public/images/CREDITS.md`](public/images/CREDITS.md), also shown in the app at `/credits`.
 
 ## 🧭 Roadmap / not done yet
 
@@ -87,8 +204,10 @@ Swap `store.ts` for an `awsClient.ts` exposing the same `api` shape and set `VIT
 - [ ] Real UPI / payment-gateway webhooks
 - [ ] EventBridge scheduled reminders
 - [ ] Password hashing (demo passwords are plain text in localStorage)
-- [ ] UI refresh
-- [ ] Automated tests (rewards/discount logic is pure and a good first target)
+- [x] UI refresh (Forest & Sage)
+- [x] Unit tests for pricing logic and the data layer
+- [ ] Browser-level tests for the screens (join by code, create group, payments, pickup)
+- [ ] Pick an ONDC aggregator and implement the Lambda
 
 ## 🤝 Contributing
 

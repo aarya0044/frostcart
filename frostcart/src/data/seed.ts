@@ -36,8 +36,10 @@ const groups: Group[] = [
     description: 'Five flatmates across Baner planning one monthly stock-up.', location: 'Aarya’s flat, Wing C', closesAt: h(24 * 6), status: 'open',
     memberIds: ['u_aarya', 'u_riya', 'u_karan', 'u_meera', 'u_sameer'], upiId: 'aarya@frostcart',
     history: [
-      { cycle: 1, closedOn: h(-24 * 62), total: 3480, discountPct: 5, items: 14, members: 4 },
-      { cycle: 2, closedOn: h(-24 * 32), total: 4210, discountPct: 5, items: 17, members: 5 } ],
+      { cycle: 1, closedOn: h(-24 * 62), total: 3480, discountPct: 5, items: 14, members: 4,
+        savedItems: [ it(101, 'u_aarya', 'Atta 10 kg', 1, 460), it(102, 'u_aarya', 'Toor dal 1 kg', 1, 165), it(103, 'u_riya', 'Pasta 1 kg', 2, 120) ] },
+      { cycle: 2, closedOn: h(-24 * 32), total: 4210, discountPct: 5, items: 17, members: 5,
+        savedItems: [ it(104, 'u_aarya', 'Atta 10 kg', 1, 460), it(105, 'u_aarya', 'Tea 500 g', 1, 195), it(106, 'u_karan', 'Cooking oil 5 L', 1, 780) ] } ],
     items: [ it(14, 'u_aarya', 'Atta 10 kg', 1, 460), it(15, 'u_riya', 'Pasta 1 kg', 2, 120),
       it(16, 'u_karan', 'Cooking oil 5 L', 1, 780), it(17, 'u_meera', 'Poha 1 kg', 2, 70) ] },
   { ...base, id: 'g_fruit', name: 'Fruit Fridays', kind: 'permanent', code: 'FRUIT3', hostId: 'u_neha', frequency: 'weekly', societyOnly: true,

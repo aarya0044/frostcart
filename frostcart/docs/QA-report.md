@@ -1,6 +1,8 @@
 # QA report
 
-Run on branch `feature/ondc-live-prices`. Nothing below has been fixed yet.
+Run on branch `feature/ondc-live-prices`.
+
+**Status: sections A and B are fixed (69 tests pass).** Section C photos were improved for potatoes, detergent, noodles and coffee. Section D are known prototype limits that remain by design. The footer email box is still a visual-only form (it says so on the page).
 
 **How it was tested**
 - 63 automated tests (`npm test`): discount/tier/coupon maths, bill splitting, price estimator, catalog, and the whole data layer (register, login, groups, cart rules, host-only actions, order lifecycle, recurring cycles). 56 pass, **7 fail, and each failure is a real fault** (section A).

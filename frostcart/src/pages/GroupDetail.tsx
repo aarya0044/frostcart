@@ -47,13 +47,13 @@ export default function GroupDetail() {
       </div>
       {err && <Notice>{err}</Notice>}
       {g.lastReminderAt && g.status === 'open' && (
-        <div className="flex items-center gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-800">
-          <Bell size={16} className="shrink-0 text-amber-600" />
+        <div className="flex items-center gap-2 rounded-2xl border border-ice-100 bg-ice-100 px-4 py-2.5 text-sm text-forest">
+          <Bell size={16} className="shrink-0 text-forest" />
           <span>Host reminder: Order closes {fmtDate(g.closesAt)} — add or finalize your items soon! (Last nudged {fmtDate(g.lastReminderAt)})</span>
         </div>
       )}
       {g.vendorId && (
-        <div className="flex items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800">
+        <div className="flex items-center justify-between rounded-2xl border border-ice-300 bg-mint-50 px-4 py-2.5 text-sm text-forest">
           <span className="flex items-center gap-2"><Store size={16} /> Fulfilled by <b>{DEMO_VENDORS.find(v => v.id === g.vendorId)?.name ?? 'Local Vendor'}</b> ({g.fulfillment ?? 'pickup'})</span>
           <Link to="/app/vendors" className="text-xs font-semibold underline">View shops</Link>
         </div>
@@ -94,7 +94,9 @@ export default function GroupDetail() {
               <p className="mt-3 text-xs text-slate-400">Demo values. Rewards are funded by FrostCart promotions, local vendors or brand partners — not by any grocery platform.</p>
             </Card>
             <Card>
-              <h3 className="mb-2 flex items-center gap-2 font-bold"><Tag size={16} className="text-ice-600" />Coupons & offers</h3>
+              <h3 className="mb-1 flex items-center gap-2 font-bold"><Tag size={16} className="text-ice-600" />Coupons & offers</h3>
+              {!isHost && <p className="mb-2 text-xs text-slate-500">Only the host can apply a coupon.</p>}
+              <div className="mb-1" />
               <div className="space-y-2">
                 {DEMO_COUPONS.map(c => {
                   const active = g.appliedCoupon === c.code;
@@ -104,7 +106,7 @@ export default function GroupDetail() {
                         <p className="font-bold text-navy-900">{c.code} · <span className="font-semibold text-mint-700">{c.title}</span></p>
                         <p className="text-slate-500">{c.description}</p>
                       </div>
-                      {member && g.status === 'open' && (
+                      {isHost && g.status === 'open' && (
                         <Button variant={active ? 'outline' : 'mint'} onClick={() => setErr(api.applyCoupon(g.id, active ? null : c.code))}>
                           {active ? 'Remove' : 'Apply'}
                         </Button>

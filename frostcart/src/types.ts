@@ -27,5 +27,6 @@ export interface Group {
   societyOnly: boolean; frequency: Frequency | null; cycle: number; history: CycleRecord[]; upiId: string;
   appliedCoupon?: string | null; vendorId?: string | null; fulfillment?: 'pickup' | 'delivery';
   lastReminderAt?: string | null;
+  pointsAwarded?: boolean;
 }
 export interface State { users: User[]; groups: Group[]; currentUserId: string | null }

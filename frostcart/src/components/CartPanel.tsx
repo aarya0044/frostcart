@@ -76,7 +76,7 @@ export default function CartPanel({ g, meId }: { g: Group; meId: string }) {
             <Field label="Qty" type="number" min={1} value={f.qty} onChange={e => setF({ ...f, qty: e.target.value })} />
             <Field label={live ? "Live price (₹)" : "Est. price (₹)"} type="number" min={1} value={f.price} onChange={e => { setManualPrice(true); setF({ ...f, price: e.target.value }); }} />
             <Button type="submit">Add item</Button>
-            {live && <p className="col-span-full text-xs text-emerald-700">Live ONDC price · {live.matchedName} · {live.seller}</p>}
+            {live && <p className="col-span-full text-xs text-mint-700">Live ONDC price · {live.matchedName} · {live.seller}</p>}
           </form>
             </div>
           </details>

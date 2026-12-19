@@ -22,14 +22,14 @@ export default function Layout() {
           <nav className="hidden rounded-full border border-forest/15 bg-white/40 p-1.5 backdrop-blur-[20px] md:flex">
             {links.map(l => (
               <NavLink key={l.to} to={l.to} end={l.end}
-                className={({ isActive }) => `rounded-full px-5 py-2 text-[10px] font-bold uppercase tracking-[0.25em] transition-colors duration-[1200ms] ${isActive ? 'bg-forest text-cream' : 'text-forest hover:bg-ice-200'}`}
+                className={({ isActive }) => `rounded-full px-5 py-2 text-xs font-bold uppercase tracking-[0.25em] transition-colors duration-[1200ms] ${isActive ? 'bg-forest text-cream' : 'text-forest hover:bg-ice-200'}`}
                 style={{ transitionTimingFunction: 'var(--ease)' }}>
                 {l.label}
               </NavLink>
             ))}
           </nav>
           <div className="flex justify-end">
-            <button onClick={() => { api.logout(); nav('/'); }} className="rounded-full bg-white px-4 py-2 text-[10px] font-bold uppercase tracking-[0.25em] text-forest" aria-label="Log out">Log out</button>
+            <button onClick={() => { api.logout(); nav('/'); }} className="rounded-full bg-white px-4 py-2 text-xs font-bold uppercase tracking-[0.25em] text-forest" aria-label="Log out">Log out</button>
           </div>
         </div>
       </header>
@@ -37,7 +37,7 @@ export default function Layout() {
       <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-ice-200 bg-cream pb-[env(safe-area-inset-bottom)] md:hidden">
         {links.map(l => (
           <NavLink key={l.to} to={l.to} end={l.end}
-            className={({ isActive }) => `flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-bold uppercase tracking-wider ${isActive ? 'text-forest' : 'text-forest/50'}`}>
+            className={({ isActive }) => `flex flex-col items-center gap-0.5 py-2.5 text-xs font-bold uppercase tracking-wider ${isActive ? 'text-forest' : 'text-forest/75'}`}>
             {l.label}
           </NavLink>
         ))}

@@ -38,13 +38,13 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
               <Field label="Password" type="password" value={f.password} onChange={set('password')} hint={mode === 'register' ? 'At least 6 characters' : undefined} />
               {mode === 'register' && <>
                 <Field label="Society / hostel / office" placeholder="e.g. Sunrise Heights, Baner" value={f.society} onChange={set('society')} />
-                <label className="block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.25em]">I am joining as</span>
+                <label className="block"><span className="mb-1.5 block text-xs font-bold uppercase tracking-[0.25em]">I am joining as</span>
                   <select className={inputCls} value={f.role} onChange={set('role')}><option value="member">Member</option><option value="host">Group host</option><option value="vendor">Local vendor</option></select></label>
               </>}
               {err && <Notice>{err}</Notice>}
               <Button type="submit" loading={busy} className="w-full">{mode === 'login' ? 'Log in' : 'Sign up'}</Button>
             </form>
-            {mode === 'login' && <button className="mt-4 w-full text-center text-[10px] font-bold uppercase tracking-[0.25em] underline underline-offset-4" onClick={() => setF({ ...f, email: 'demo@frostcart.app', password: 'demo123' })}>Fill demo credentials</button>}
+            {mode === 'login' && <button className="mt-4 w-full text-center text-xs font-bold uppercase tracking-[0.25em] underline underline-offset-4" onClick={() => setF({ ...f, email: 'demo@frostcart.app', password: 'demo123' })}>Fill demo credentials</button>}
           </div>
           <p className="text-center text-xs">{mode === 'login' ? <>New here? <Link className="font-bold underline underline-offset-4" to="/register">Sign up</Link></> : <>Have an account? <Link className="font-bold underline underline-offset-4" to="/login">Log in</Link></>}</p>
         </div>

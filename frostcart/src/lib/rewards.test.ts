@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Group, Item } from '../types';
-import { DEFAULT_TIERS, consolidate, inr, memberDue, memberSubtotal, payers, progress, addCycle } from './rewards';
+import { DEFAULT_TIERS, consolidate, inr, memberDue, memberSubtotal, payers, plural, progress, addCycle } from './rewards';
 
 let n = 0;
 const item = (userId: string, qty: number, price: number, name = 'x' + n++): Item => ({ id: 'i' + n++, userId, name, qty, price });
@@ -113,5 +113,17 @@ describe('addCycle', () => {
   it('weekly adds 7 days', () => { expect(addCycle('2026-01-01T10:00:00.000Z', 'weekly').toISOString()).toBe('2026-01-08T10:00:00.000Z'); });
   it('monthly from Jan 31 lands in February, not March', () => {
     expect(addCycle('2026-01-31T10:00:00.000Z', 'monthly').getMonth()).toBe(1);
+  });
+});
+
+describe('plural and next discount', () => {
+  it('plural handles one and many', () => { expect(plural(1, 'member')).toBe('1 member'); expect(plural(2, 'member')).toBe('2 members'); expect(plural(0, 'benefit')).toBe('0 benefits'); });
+  it('nextDiscountPct includes bonuses so the UI does not under-promise', () => {
+    const g = group({ memberIds: Array.from('abcdefgh'), items: [item('u1', 1, 2400)] });
+    const p = progress(g); expect(p.discountPct).toBe(6); expect(p.nextDiscountPct).toBe(8);
+  });
+  it('at the top tier next equals current', () => { const p = progress(group({ items: [item('u1', 1, 6000)] })); expect(p.nextDiscountPct).toBe(p.discountPct); });
+  it('monthly cycle clamps to the end of a short month', () => {
+    const d = addCycle(new Date(2026, 0, 31, 10).toISOString(), 'monthly'); expect([d.getMonth(), d.getDate()]).toEqual([1, 28]);
   });
 });

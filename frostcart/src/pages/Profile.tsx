@@ -16,15 +16,15 @@ export default function Profile() {
     <div className="mx-auto max-w-2xl space-y-5">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3"><Avatar name={me.name} size={52} /><div><h1 className="text-2xl font-extrabold">{me.name}</h1><p className="text-sm text-slate-500">{me.email} · <Badge>{me.role}</Badge></p></div></div>
-        <div className="rounded-2xl bg-amber-50 px-4 py-2 text-right ring-1 ring-amber-200">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-amber-700">Loyalty points</p>
-          <p className="text-xl font-extrabold text-amber-600">{me.loyaltyPoints ?? 0} pts</p>
+        <div className="rounded-2xl bg-ice-100 px-4 py-2 text-right ring-1 ring-ice-300">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-forest">Loyalty points</p>
+          <p className="text-xl font-extrabold text-forest">{me.loyaltyPoints ?? 0} pts</p>
         </div>
       </div>
       <Card className="space-y-3">
         <Field label="Name" value={f.name} onChange={e => setF({ ...f, name: e.target.value })} />
         <Field label="Society / hostel / office" value={f.society} onChange={e => setF({ ...f, society: e.target.value })} />
-        <label className="block text-sm font-medium">Role<select className={inputCls} value={f.role} onChange={e => setF({ ...f, role: e.target.value as Role })}><option value="member">Member</option><option value="host">Group host</option><option value="vendor">Local vendor</option></select></label>
+        <label className="block"><span className="mb-1.5 block text-xs font-bold uppercase tracking-[0.25em]">Role</span><select className={inputCls} value={f.role} onChange={e => setF({ ...f, role: e.target.value as Role })}><option value="member">Member</option><option value="host">Group host</option><option value="vendor">Local vendor</option></select></label>
         {msg && <Notice kind={msg.k}>{msg.t}</Notice>}
         <Button onClick={() => { const r = api.updateProfile(f); setMsg(r ? { k: 'error', t: r } : { k: 'ok', t: 'Profile saved' }); }}>Save profile</Button>
       </Card>

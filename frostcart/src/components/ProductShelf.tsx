@@ -54,7 +54,7 @@ export default function ProductShelf({ g, meId, onError }: { g: Group; meId: str
             const off = p.mrp ? Math.round((1 - p.price / p.mrp) * 100) : 0;
             return (
               <div key={productLabel(p)} className="relative flex flex-col rounded-xl border border-ice-100 bg-white p-3">
-                {off > 0 && <span className="absolute left-0 top-3 rounded-r bg-sun-400 px-1.5 py-0.5 text-[11px] font-extrabold text-navy-950">{off}% OFF</span>}
+                {off > 0 && <span className="absolute left-0 top-5 z-10 rounded-r bg-sun-400 px-2 py-0.5 text-[11px] font-extrabold text-navy-950">{off}% OFF</span>}
                 <Tile p={p} />
                 <p className="mt-2 line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-snug text-navy-950">{p.name}</p>
                 <p className="text-xs text-slate-500">{p.pack}</p>
