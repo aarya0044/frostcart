@@ -5,6 +5,18 @@ import { api } from '../data/store';
 import { CATALOG, CATEGORIES, productLabel, type Product } from '../data/catalog';
 import { inr } from '../lib/rewards';
 
+const slug = (n: string) => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+/** Product photo from /images/products/<slug>.jpg; falls back to the pack-size tile if the file is missing. */
+function Tile({ p }: { p: Product }) {
+  const [ok, setOk] = useState(true);
+  return (
+    <div className="relative grid h-28 place-items-center overflow-hidden rounded-xl bg-ice-100 text-lg font-extrabold text-navy-700">
+      {ok ? <img src={`/images/products/${slug(p.name)}.jpg`} alt={p.name} loading="lazy" onError={() => setOk(false)} className="absolute inset-0 h-full w-full object-cover" /> : p.pack}
+    </div>
+  );
+}
+
 /** Blinkit-style shop: category row, search, product grid with Add -> quantity stepper. */
 export default function ProductShelf({ g, meId, onError }: { g: Group; meId: string; onError: (e: string | null) => void }) {
   const [cat, setCat] = useState<(typeof CATEGORIES)[number]>('All');
@@ -43,7 +55,7 @@ export default function ProductShelf({ g, meId, onError }: { g: Group; meId: str
             return (
               <div key={productLabel(p)} className="relative flex flex-col rounded-xl border border-ice-100 bg-white p-3">
                 {off > 0 && <span className="absolute left-0 top-3 rounded-r bg-sun-400 px-1.5 py-0.5 text-[11px] font-extrabold text-navy-950">{off}% OFF</span>}
-                <div className="grid h-24 place-items-center rounded-lg bg-ice-100 text-lg font-extrabold text-navy-700">{p.pack}</div>
+                <Tile p={p} />
                 <p className="mt-2 line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-snug text-navy-950">{p.name}</p>
                 <p className="text-xs text-slate-500">{p.pack}</p>
                 <div className="mt-2 flex items-end justify-between gap-2">

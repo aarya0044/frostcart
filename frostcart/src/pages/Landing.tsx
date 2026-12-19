@@ -152,7 +152,7 @@ export default function Landing() {
           </div>
         </div>
         <div className="mt-20 flex flex-col gap-3 text-[11px] uppercase tracking-[0.2em] opacity-30 md:flex-row md:justify-between">
-          <p>© FrostCart prototype</p>
+          <p>© FrostCart prototype · <a className="underline" href="/images/CREDITS.md">Photo credits</a></p>
           <p className="max-w-xl normal-case tracking-normal">Independent coordination layer. Not affiliated with Blinkit, Zepto or Swiggy Instamart. Rewards are demo values. No real payments are processed.</p>
         </div>
       </footer>

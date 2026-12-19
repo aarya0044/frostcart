@@ -1,12 +1,9 @@
-# Stock photos
+# Photos
 
-Drop these files here (JPEG, ~1600px wide). Missing files fall back to a tinted placeholder.
+All photos here come from Wikimedia Commons; see CREDITS.md for author, licence and source of each file.
 
-| File | Used for | Suggested free Unsplash photo |
-|---|---|---|
-| produce.jpg | Hero float, "Fresh produce" card | https://unsplash.com/photos/baskets-of-fresh-vegetables-and-fruits-at-market-GPxxXAbzsXU |
-| staples.jpg | Hero float, "Pantry staples" card | https://unsplash.com/photos/four-clear-jars-filled-with-grains-CQpN2IdkSdA |
-| dairy.jpg | Hero float, "Dairy & eggs" card | https://unsplash.com/photos/Zzc9i7GUz50 |
-| auth.jpg | Login / sign-up side panel (portrait or square works best) | https://unsplash.com/photos/8RaUEd8zD-U |
+- `produce.jpg`, `staples.jpg`, `dairy.jpg`: landing hero and shelf cards
+- `auth.jpg`: login / sign-up side panel
+- `products/<slug>.jpg`: one per shop item (slug = product name lower-cased with hyphens, e.g. `basmati-rice.jpg`)
 
-Photos are free under the Unsplash License, but confirm the license on each photo's page before shipping.
+A missing file falls back to a tinted placeholder.
