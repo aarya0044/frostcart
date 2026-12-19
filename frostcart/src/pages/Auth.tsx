@@ -18,26 +18,36 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
   };
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
   return (
-    <div className="grid min-h-screen place-items-center bg-gradient-to-br from-ice-100 to-white px-4 py-10">
-      <div className="w-full max-w-md space-y-5 fade-up">
-        <Link to="/" className="flex justify-center"><Logo /></Link>
-        <Card>
-          <h1 className="text-xl font-extrabold">{mode === 'login' ? 'Welcome back' : 'Create your account'}</h1>
-          <form onSubmit={submit} className="mt-4 space-y-3">
-            {mode === 'register' && <Field label="Full name" value={f.name} onChange={set('name')} />}
-            <Field label="Email" type="email" value={f.email} onChange={set('email')} />
-            <Field label="Password" type="password" value={f.password} onChange={set('password')} hint={mode === 'register' ? 'At least 6 characters' : undefined} />
-            {mode === 'register' && <>
-              <Field label="Society / hostel / office" placeholder="e.g. Sunrise Heights, Baner" value={f.society} onChange={set('society')} />
-              <label className="block"><span className="mb-1 block text-sm font-medium">I am joining as</span>
-                <select className={inputCls} value={f.role} onChange={set('role')}><option value="member">Member</option><option value="host">Group host</option><option value="vendor">Local vendor</option></select></label>
-            </>}
-            {err && <Notice>{err}</Notice>}
-            <Button type="submit" loading={busy} className="w-full">{mode === 'login' ? 'Log in' : 'Sign up'}</Button>
-          </form>
-          {mode === 'login' && <button className="mt-3 w-full text-center text-sm font-semibold text-ice-600" onClick={() => setF({ ...f, email: 'demo@frostcart.app', password: 'demo123' })}>Fill demo credentials</button>}
-        </Card>
-        <p className="text-center text-sm text-slate-500">{mode === 'login' ? <>New here? <Link className="font-semibold text-ice-600" to="/register">Sign up</Link></> : <>Have an account? <Link className="font-semibold text-ice-600" to="/login">Log in</Link></>}</p>
+    <div className="app-shell grid min-h-screen bg-sage lg:grid-cols-2">
+      <div className="relative hidden overflow-hidden rounded-r-[5rem] bg-forest lg:block">
+        <img src="/images/auth.jpg" alt="Fresh groceries on a table" className="absolute inset-0 h-full w-full object-cover" onError={e => { e.currentTarget.style.display = 'none'; }} />
+        <div className="absolute inset-0 bg-forest/35" />
+        <div className="relative flex h-full flex-col justify-between p-12 text-cream">
+          <Link to="/"><Logo light /></Link>
+          <p className="font-display text-[clamp(3rem,6vw,6rem)] uppercase leading-[0.85]">Order<br />together.<br />Save<br />together.</p>
+        </div>
+      </div>
+      <div className="grid place-items-center px-5 py-10">
+        <div className="w-full max-w-md space-y-6">
+          <Link to="/" className="flex justify-center lg:hidden"><Logo /></Link>
+          <div className="rounded-[2.5rem] bg-cream p-8 shadow-card">
+            <h1>{mode === 'login' ? 'Welcome back' : 'Create your account'}</h1>
+            <form onSubmit={submit} className="mt-6 space-y-4">
+              {mode === 'register' && <Field label="Full name" value={f.name} onChange={set('name')} />}
+              <Field label="Email" type="email" value={f.email} onChange={set('email')} />
+              <Field label="Password" type="password" value={f.password} onChange={set('password')} hint={mode === 'register' ? 'At least 6 characters' : undefined} />
+              {mode === 'register' && <>
+                <Field label="Society / hostel / office" placeholder="e.g. Sunrise Heights, Baner" value={f.society} onChange={set('society')} />
+                <label className="block"><span className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.25em]">I am joining as</span>
+                  <select className={inputCls} value={f.role} onChange={set('role')}><option value="member">Member</option><option value="host">Group host</option><option value="vendor">Local vendor</option></select></label>
+              </>}
+              {err && <Notice>{err}</Notice>}
+              <Button type="submit" loading={busy} className="w-full">{mode === 'login' ? 'Log in' : 'Sign up'}</Button>
+            </form>
+            {mode === 'login' && <button className="mt-4 w-full text-center text-[10px] font-bold uppercase tracking-[0.25em] underline underline-offset-4" onClick={() => setF({ ...f, email: 'demo@frostcart.app', password: 'demo123' })}>Fill demo credentials</button>}
+          </div>
+          <p className="text-center text-xs">{mode === 'login' ? <>New here? <Link className="font-bold underline underline-offset-4" to="/register">Sign up</Link></> : <>Have an account? <Link className="font-bold underline underline-offset-4" to="/login">Log in</Link></>}</p>
+        </div>
       </div>
     </div>
   );

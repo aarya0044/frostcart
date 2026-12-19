@@ -1,45 +1,161 @@
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Gift, Repeat, ShieldCheck, Snowflake, Users, Wallet } from 'lucide-react';
 import { api } from '../data/store';
-import { Logo } from '../components/ui';
 
-const feats = [
-  { icon: Users, t: 'Group carts', d: 'Neighbours, flatmates or colleagues pool one shared cart with per-person subtotals.' },
-  { icon: Gift, t: 'Live rewards', d: 'Watch the group climb discount milestones in real time as items are added.' },
-  { icon: Repeat, t: 'Permanent clubs', d: 'Weekly or monthly planning cycles with a fresh cart each time and full history.' },
-  { icon: Wallet, t: 'Fair bill split', d: 'Everyone pays only their share, with paid/pending tracking and pickup codes.' },
+/** Adds `.in` once the element scrolls into view (vertical reveal). */
+function Reveal({ children, className = '', delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { el.classList.add('in'); io.disconnect(); } }, { threshold: 0.15 });
+    io.observe(el); return () => io.disconnect();
+  }, []);
+  return <div ref={ref} className={`reveal ${className}`} style={{ transitionDelay: `${delay}s` }}>{children}</div>;
+}
+
+/** Photo from /public/images. If the file is missing it falls back to a tinted block, so nothing breaks. */
+function Photo({ src, label, tone, className = '' }: { src: string; label: string; tone: string; className?: string }) {
+  const [ok, setOk] = useState(true);
+  return (
+    <div className={`relative overflow-hidden ${tone} ${className}`}>
+      {ok
+        ? <img src={src} alt={label} loading="lazy" onError={() => setOk(false)} className="absolute inset-0 h-full w-full object-cover" />
+        : <span className="tracked absolute inset-0 grid place-items-center px-4 text-center text-[10px] text-forest/60">Photo · {label}</span>}
+    </div>
+  );
+}
+
+const SHELF = [
+  { name: 'Fresh produce', note: 'Tomatoes, onions, potatoes, fruit', price: 'From ₹40', src: '/images/produce.jpg', tone: 'bg-moss' },
+  { name: 'Pantry staples', note: 'Atta, rice, dal, oil, sugar', price: 'From ₹28', src: '/images/staples.jpg', tone: 'bg-sage' },
+  { name: 'Dairy & eggs', note: 'Milk, eggs, butter, paneer', price: 'From ₹40', src: '/images/dairy.jpg', tone: 'bg-cream' },
+];
+
+const FEATURES = [
+  ['Group carts', 'Neighbours, flatmates or colleagues pool one shared cart with per-person subtotals.'],
+  ['Live rewards', 'Watch the group climb discount milestones in real time as items are added.'],
+  ['Permanent clubs', 'Weekly or monthly planning cycles with a fresh cart each time and full history.'],
+  ['Fair bill split', 'Everyone pays only their share, with paid/pending tracking and pickup codes.'],
 ];
 
 export default function Landing() {
   const nav = useNavigate();
+  const [scroll, setScroll] = useState(0);
+  const [mail, setMail] = useState(''); const [subscribed, setSubscribed] = useState(false);
+  useEffect(() => {
+    const on = () => setScroll(window.scrollY);
+    window.addEventListener('scroll', on, { passive: true }); return () => window.removeEventListener('scroll', on);
+  }, []);
+  const demo = () => { api.login('demo@frostcart.app', 'demo123'); nav('/app'); };
+  const par = (k: number): CSSProperties => ({ transform: `translateY(${scroll * 0.05 * k}px)` });
+  const word = 'FROSTCART'.split('');
+
   return (
-    <div className="min-h-screen bg-white">
-      <section className="bg-gradient-to-br from-navy-950 via-navy-900 to-navy-600 text-white">
-        <div className="mx-auto max-w-5xl px-4 pb-20 pt-5">
-          <div className="flex items-center justify-between"><Logo light />
-            <div className="flex gap-2"><Link to="/login" className="rounded-xl px-4 py-2 text-sm font-semibold hover:bg-white/10">Log in</Link>
-              <Link to="/register" className="rounded-xl bg-white px-4 py-2 text-sm font-semibold text-navy-900">Sign up</Link></div></div>
-          <div className="mt-16 max-w-2xl fade-up">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-ice-200"><Snowflake size={12} />Built for AWS Winter Hacks</span>
-            <h1 className="mt-4 text-4xl font-extrabold leading-tight sm:text-6xl">Order together. <span className="text-mint-400">Save together.</span></h1>
-            <p className="mt-4 text-lg text-ice-200">FrostCart lets your society, hostel, office or flat-mates combine groceries into one group order, unlock shared rewards and split the bill fairly.</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/register" className="rounded-xl bg-mint-500 px-6 py-3 font-semibold hover:bg-mint-600">Start a group</Link>
-              <button onClick={() => { api.login('demo@frostcart.app', 'demo123'); nav('/app'); }} className="rounded-xl bg-white/10 px-6 py-3 font-semibold ring-1 ring-white/30 hover:bg-white/20">Try the demo</button>
-            </div>
-          </div>
+    <div className="bg-sage font-sans text-forest">
+
+      {/* Fixed navigation */}
+      <header className="fixed inset-x-0 top-0 z-50 grid grid-cols-[1fr_auto_1fr] items-center px-5 py-5 md:px-10">
+        <Link to="/" className="text-lg font-bold uppercase tracking-tight text-forest">-FrostCart</Link>
+        <nav className="hidden rounded-full border border-white/20 bg-[#ffffff1a] px-2 py-1.5 backdrop-blur-[20px] md:flex">
+          {[['How it works', '#how'], ['The shelf', '#shelf'], ['Join', '#join']].map(([l, h]) => (
+            <a key={h} href={h} className="rounded-full px-5 py-2 text-[10px] font-bold uppercase tracking-[0.25em] text-forest transition-colors duration-[1200ms] hover:bg-forest hover:text-cream" style={{ transitionTimingFunction: 'var(--ease)' }}>{l}</a>
+          ))}
+        </nav>
+        <div className="col-start-3 flex items-center justify-end gap-3">
+          <Link to="/login" className="tracked text-[10px] text-forest">Log in</Link>
+          <Link to="/register" className="tracked rounded-full bg-white px-4 py-2 text-[10px] text-forest">Start a group</Link>
+        </div>
+      </header>
+
+      {/* Hero */}
+      <section className="relative flex min-h-screen flex-col justify-between overflow-hidden px-5 pb-20 pt-24 md:px-10">
+        <div className="pointer-events-none absolute inset-0">
+          <div style={par(-3)} className="absolute left-[4%] top-[12%] w-[22vw] max-w-[260px]"><div className="float"><Photo src="/images/staples.jpg" label="staples" tone="bg-moss" className="aspect-[4/5] rounded-[3rem] forest-shadow" /></div></div>
+          <div style={par(4)} className="absolute right-[8%] top-[18%] w-[18vw] max-w-[220px]"><div className="float" style={{ animationDelay: '-2s' }}><Photo src="/images/produce.jpg" label="fresh produce" tone="bg-olive" className="aspect-square rounded-[3rem] forest-shadow" /></div></div>
+          <div style={par(-5)} className="absolute bottom-[20%] right-[24%] w-[14vw] max-w-[170px]"><div className="float" style={{ animationDelay: '-4s' }}><Photo src="/images/dairy.jpg" label="dairy" tone="bg-cream" className="aspect-[4/5] rounded-[3rem] forest-shadow" /></div></div>
+        </div>
+        <div className="relative flex flex-1 items-center">
+          <h1 className="font-display text-[min(19vw,38vh)] uppercase leading-[0.75] tracking-[-0.05em] text-forest" aria-label="FrostCart">
+            {word.map((c, i) => <span key={i} className="letter" aria-hidden style={{ animationDelay: `${i * 0.05}s` }}>{c}</span>)}
+          </h1>
+        </div>
+        <div className="relative grid gap-6 md:grid-cols-[1fr_1fr_auto] md:items-end">
+          <p className="max-w-sm text-sm leading-relaxed">Order together. Save together. Combine your society, hostel or flat's groceries into one group order.</p>
+          <p className="max-w-sm text-sm leading-relaxed">Unlock shared discounts as the cart grows, then split the bill fairly and pick up with a code.</p>
+          <div className="tracked text-[10px] md:text-right"><p>Pune, India</p><p className="mt-1 opacity-60">411005</p></div>
         </div>
       </section>
-      <section className="mx-auto -mt-10 grid max-w-5xl gap-4 px-4 sm:grid-cols-2 lg:grid-cols-4">
-        {feats.map(f => (
-          <div key={f.t} className="rounded-2xl border border-ice-100 bg-white p-5 shadow-card"><div className="grid h-10 w-10 place-items-center rounded-xl bg-ice-100 text-ice-600"><f.icon size={20} /></div>
-            <h3 className="mt-3 font-bold">{f.t}</h3><p className="mt-1 text-sm text-slate-500">{f.d}</p></div>
-        ))}
+
+      {/* How it works */}
+      <section id="how" className="-mt-12 rounded-t-[5rem] bg-moss px-5 pb-24 pt-20 md:px-10">
+        <Reveal><p className="tracked text-[10px]">How it works</p></Reveal>
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {FEATURES.map(([t, d], i) => (
+            <Reveal key={t} delay={i * 0.08}>
+              <div className="h-full rounded-[2.5rem] bg-cream p-8 forest-shadow">
+                <p className="tracked text-[10px] opacity-60">0{i + 1}</p>
+                <h3 className="mt-10 font-display text-4xl uppercase leading-none">{t}</h3>
+                <p className="mt-4 text-sm leading-relaxed">{d}</p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
       </section>
-      <section className="mx-auto my-14 flex max-w-5xl items-start gap-3 px-4 text-sm text-slate-500">
-        <ShieldCheck className="mt-0.5 shrink-0 text-mint-600" size={18} />
-        <p>FrostCart is an independent coordination layer. It is not affiliated with Blinkit, Zepto or Swiggy Instamart. The host places the combined order on any platform or with a local vendor. Rewards shown are demo values funded by FrostCart promotions, vendors or brand partners. No real payments are processed.</p>
+
+      {/* Shelf */}
+      <section id="shelf" className="-mt-12 rounded-t-[5rem] bg-olive px-5 pb-28 pt-20 md:px-10">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <Reveal><h2 className="font-display text-[min(12vw,22vh)] uppercase leading-[0.8] tracking-[-0.04em]">The shelf</h2></Reveal>
+          <Reveal delay={0.1}>
+            <button onClick={demo} className="tracked grid h-[clamp(7rem,18vh,10rem)] w-[clamp(7rem,18vh,10rem)] place-items-center rounded-full bg-forest text-[10px] text-cream transition-transform duration-[1200ms] hover:scale-105" style={{ transitionTimingFunction: 'var(--ease)' }}>Try the demo</button>
+          </Reveal>
+        </div>
+        <div className="mt-14 grid gap-6 md:grid-cols-3">
+          {SHELF.map((p, i) => (
+            <Reveal key={p.name} delay={i * 0.1}>
+              <div className="group">
+                <div className="relative aspect-[4/5] overflow-hidden rounded-[2.5rem]">
+                  <Photo src={p.src} label={p.name} tone={p.tone} className="h-full w-full transition-transform duration-[1200ms] group-hover:scale-110" />
+                  <div className="absolute inset-0 flex items-end justify-center bg-forest/30 p-6 opacity-0 backdrop-blur-[2px] transition-opacity duration-[1200ms] group-hover:opacity-100" style={{ transitionTimingFunction: 'var(--ease)' }}>
+                    <button onClick={demo} className="tracked translate-y-8 rounded-full bg-white px-7 py-3 text-[10px] tracking-widest text-forest transition-transform duration-[1200ms] group-hover:translate-y-0" style={{ transitionTimingFunction: 'var(--ease)' }}>Quick add</button>
+                  </div>
+                </div>
+                <div className="mt-4 flex items-start justify-between">
+                  <div><p className="font-bold">{p.name}</p><p className="mt-1 text-xs opacity-60">{p.note}</p></div>
+                  <div className="text-right"><p className="tracked text-[10px]">{p.price}</p></div>
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </div>
       </section>
+
+      {/* Footer */}
+      <footer id="join" className="-mt-12 rounded-t-[5rem] bg-forest px-5 pb-8 pt-20 text-sage md:px-10">
+        <div className="grid gap-14 md:grid-cols-12">
+          <div className="md:col-span-6">
+            <h2 className="font-display text-[clamp(2.75rem,9vh,6rem)] uppercase leading-[0.85]">Get the<br />group going</h2>
+            <form onSubmit={e => { e.preventDefault(); if (mail.includes('@')) setSubscribed(true); }} className="mt-10 max-w-md">
+              <label className="tracked text-[10px]" htmlFor="mail">Email for launch updates</label>
+              <input id="mail" type="email" value={mail} onChange={e => setMail(e.target.value)} placeholder="you@example.com" disabled={subscribed}
+                className="mt-3 w-full border-0 border-b border-sage bg-transparent py-3 text-sm uppercase tracking-[0.2em] text-sage outline-none placeholder:text-sage/40" />
+              <p className="mt-3 text-xs opacity-60">{subscribed ? 'Noted. This is a prototype, so nothing was actually sent or stored.' : 'Prototype form: nothing is sent or stored.'}</p>
+            </form>
+          </div>
+          <div className="grid grid-cols-2 gap-8 md:col-span-6 md:pl-16">
+            <ul className="space-y-4 text-[11px] font-bold uppercase tracking-[0.3em]">
+              <li><Link to="/register">Start a group</Link></li><li><Link to="/login">Log in</Link></li><li><button onClick={demo} className="uppercase tracking-[0.3em]">Try the demo</button></li>
+            </ul>
+            <ul className="space-y-4 text-[11px] font-bold uppercase tracking-[0.3em]">
+              <li><a href="#how">How it works</a></li><li><a href="#shelf">The shelf</a></li><li><a href="#join">Contact</a></li>
+            </ul>
+          </div>
+        </div>
+        <div className="mt-20 flex flex-col gap-3 text-[11px] uppercase tracking-[0.2em] opacity-30 md:flex-row md:justify-between">
+          <p>© FrostCart prototype</p>
+          <p className="max-w-xl normal-case tracking-normal">Independent coordination layer. Not affiliated with Blinkit, Zepto or Swiggy Instamart. Rewards are demo values. No real payments are processed.</p>
+        </div>
+      </footer>
     </div>
   );
 }

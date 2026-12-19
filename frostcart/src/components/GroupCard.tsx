@@ -8,7 +8,7 @@ import { MiniProgress } from './ProgressCard';
 
 export default function GroupCard({ g, children, to }: { g: Group; children?: ReactNode; to?: string }) {
   return (
-    <Card className="flex flex-col gap-3 transition hover:-translate-y-0.5 hover:shadow-lg">
+    <Card className="flex flex-col gap-3 hover:border-ice-300">
       <Link to={to ?? `/app/groups/${g.id}`} className="block space-y-2">
         <div className="flex items-start justify-between gap-2">
           <h3 className="font-bold leading-snug">{g.name}</h3>

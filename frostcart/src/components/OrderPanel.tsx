@@ -21,7 +21,7 @@ export default function OrderPanel({ g, meId }: { g: Group; meId: string }) {
         <ol className="flex items-center justify-between">
           {steps.map((st, i) => (
             <li key={st.k} className="flex flex-1 flex-col items-center gap-1 text-xs font-semibold">
-              <div className={`grid h-9 w-9 place-items-center rounded-full transition ${i <= idx ? 'bg-mint-500 text-white' : 'bg-ice-100 text-slate-400'}`}>{i < idx ? <Check size={16} /> : <st.icon size={16} />}</div>
+              <div className={`grid h-9 w-9 place-items-center rounded-full ${i <= idx ? 'bg-mint-500 text-white' : 'bg-ice-100 text-slate-400'}`}>{i < idx ? <Check size={16} /> : <st.icon size={16} />}</div>
               <span className={i <= idx ? 'text-navy-900' : 'text-slate-400'}>{st.label}</span>
             </li>
           ))}

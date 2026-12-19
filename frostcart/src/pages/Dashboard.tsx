@@ -17,7 +17,7 @@ export default function Dashboard() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div><h1 className="text-2xl font-extrabold">Hi, {me.name.split(' ')[0]} 👋</h1><p className="text-sm text-slate-500">{me.society}</p></div>
+        <div><h1 className="text-2xl font-extrabold">Hi, {me.name.split(' ')[0]}</h1><p className="text-sm text-slate-500">{me.society}</p></div>
         <div className="flex gap-2">
           <Link to="/app/explore" className="inline-flex items-center gap-1.5 rounded-xl border border-ice-200 bg-white px-4 py-2.5 text-sm font-semibold hover:bg-ice-50"><Compass size={16} />Explore</Link>
           <Link to="/app/groups/new" className="inline-flex items-center gap-1.5 rounded-xl bg-navy-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-navy-700"><PlusCircle size={16} />New group</Link>

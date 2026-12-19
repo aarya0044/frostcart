@@ -7,10 +7,10 @@ export function MiniProgress({ g }: { g: Group }) {
   return (
     <div>
       <div className="h-2 overflow-hidden rounded-full bg-ice-100">
-        <div className="h-full rounded-full bg-gradient-to-r from-ice-400 to-mint-500 transition-all duration-700" style={{ width: `${p.pct}%` }} />
+        <div className="h-full rounded-full bg-ice-500" style={{ width: `${p.pct}%` }} />
       </div>
       <p className="mt-1 text-xs text-slate-500">
-        {p.next ? <>{inr(p.remaining)} to <b className="text-navy-800">{p.next.label}</b></> : <span className="font-semibold text-mint-600">All rewards unlocked 🎉</span>}
+        {p.next ? <>{inr(p.remaining)} to <b className="text-navy-800">{p.next.label}</b></> : <span className="font-semibold text-mint-600">All rewards unlocked</span>}
       </p>
     </div>
   );
@@ -23,15 +23,15 @@ export default function ProgressCard({ g }: { g: Group }) {
     <div className="rounded-xl bg-white/10 p-3"><Icon size={16} className="text-ice-300" /><p className="mt-1 text-lg font-bold">{v}</p><p className="text-xs text-ice-200">{label}</p></div>
   );
   return (
-    <div className="overflow-hidden rounded-3xl bg-gradient-to-br from-navy-900 via-navy-800 to-navy-600 p-5 text-white shadow-xl sm:p-6">
+    <div className="overflow-hidden rounded-3xl bg-navy-900 p-5 text-white sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-ice-300">Committed cart value</p>
-          <p className="text-4xl font-extrabold tracking-tight transition-all">{inr(p.total)}</p>
+          <p className="text-4xl font-extrabold tracking-tight">{inr(p.total)}</p>
         </div>
         {p.discountPct > 0 && (
-          <div className="rounded-2xl bg-mint-500/20 px-3 py-2 text-right ring-1 ring-mint-400/40">
-            <p className="text-xs text-mint-100">Group discount</p><p className="text-xl font-bold text-mint-400">{p.discountPct}% off</p>
+          <div className="rounded-2xl bg-sun-400 px-3 py-2 text-right">
+            <p className="text-xs font-medium text-navy-900">Group discount</p><p className="text-xl font-extrabold text-navy-950">{p.discountPct}% off</p>
           </div>
         )}
       </div>
@@ -41,9 +41,9 @@ export default function ProgressCard({ g }: { g: Group }) {
           <span className="font-bold">{Math.round(p.pct)}%</span>
         </div>
         <div className="h-4 overflow-hidden rounded-full bg-white/15">
-          <div className="h-full rounded-full bg-gradient-to-r from-ice-300 to-mint-400 shadow-[0_0_16px_rgba(52,211,153,.6)] transition-all duration-700 ease-out" style={{ width: `${p.pct}%` }} />
+          <div className="h-full rounded-full bg-sun-400" style={{ width: `${p.pct}%` }} />
         </div>
-        <p className="mt-2 text-sm font-semibold text-mint-400">{p.next ? `${inr(p.remaining)} remaining to unlock` : 'You unlocked every reward 🎉'}</p>
+        <p className="mt-2 text-sm font-semibold text-sun-400">{p.next ? `${inr(p.remaining)} remaining to unlock` : 'You unlocked every reward'}</p>
       </div>
       <div className="mt-5 grid grid-cols-3 gap-3">
         {stat(Users, 'members joined', String(g.memberIds.length))}
@@ -54,7 +54,7 @@ export default function ProgressCard({ g }: { g: Group }) {
         {p.tiers.map(t => {
           const on = p.total >= t.threshold;
           return (
-            <span key={t.id} className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${on ? 'bg-mint-500 text-white' : 'bg-white/10 text-ice-200'}`}>
+            <span key={t.id} className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${on ? 'bg-sun-400 text-navy-950' : 'bg-white/10 text-ice-200'}`}>
               {on && <CheckCircle2 size={12} />}{inr(t.threshold)} · {t.label}
             </span>
           );

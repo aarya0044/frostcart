@@ -60,7 +60,7 @@ export default function GroupDetail() {
       )}
       <ProgressCard g={g} />
       <div className="flex gap-1 overflow-x-auto rounded-2xl bg-white p-1 shadow-card">
-        {tabs.map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={`flex-1 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold transition ${tab === k ? 'bg-navy-900 text-white' : 'text-navy-700 hover:bg-ice-100'}`}>{l}</button>)}
+        {tabs.map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={`flex-1 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold ${tab === k ? 'bg-ice-100 text-navy-800' : 'text-slate-600 hover:bg-ice-50'}`}>{l}</button>)}
       </div>
 
       {tab === 'overview' && (

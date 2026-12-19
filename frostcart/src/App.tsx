@@ -14,6 +14,7 @@ import Vendors from './pages/Vendors';
 export default function App() {
   return (
     <BrowserRouter>
+      <div className="noise" aria-hidden />
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Auth mode="login" />} />
