@@ -30,11 +30,7 @@ Demo login: `demo@frostcart.app` / `demo123` (or click "Try the demo"). All seed
 Swap `store.ts` for an `awsClient.ts` exposing the same `api` shape; set `VITE_DATA_MODE=aws`.
 
 ## Implemented
-Auth + profile/roles, one-time groups, invite code join, shared cart (add/edit/delete, subtotals, totals),
-live progress + host-configurable tiers, auto-unlocked discounts, per-member discounted dues, permanent clubs
-(weekly/monthly, next date, fresh cart per cycle, history, pause/leave), payment tracking (host confirms, demo UPI link),
-close/freeze, consolidated list, mark placed, pickup codes + collected tracking, society-only groups, basic vendor queue.
+Auth + profile/roles, one-time groups, invite code join, shared cart with Zepto-style **Quick add essentials** & weight-aware auto-price estimator, live progress + host-configurable tiers, group-size & bulk-quantity bonuses, demo coupons (`FROST50`, `SOCIETY5`, `FESTIVE100`, `LOCAL4`), loyalty points, per-member discounted dues, permanent clubs (weekly/monthly, next date, fresh cart per cycle, history + one-click **Repeat** order, pause/leave), host reminders, payment tracking (host confirms, demo UPI link), close/freeze, consolidated list, mark placed, pickup codes + collected tracking, society-only groups, and Local Vendors & Vendor Order Dashboard (`/app/vendors`).
 
-## Not yet implemented
-Real backend/auth/realtime, real payments, vendor deals & dashboard, referral rewards & loyalty points, notifications,
-host transfer, product catalog/search, password hashing (demo passwords are plain text in localStorage).
+## Not yet implemented (requires AWS backend)
+Real backend/auth/realtime (Cognito + API Gateway + Lambda + DynamoDB + WebSockets/AppSync), real-time grocery price APIs (ONDC Buyer APIs / data.gov.in / Partner Vendor Portal), real UPI/payment gateway webhooks, EventBridge scheduled reminders, and password hashing (demo passwords are plain text in localStorage).
