@@ -76,8 +76,18 @@ const PRICE_HINTS: [RegExp, number][] = [
 function estimatePrice(name: string): string {
   const n = name.trim();
   if (!n) return '';
-  for (const [re, p] of PRICE_HINTS) if (re.test(n)) return String(p);
-  return '50';
+  let base = 50;
+  for (const [re, p] of PRICE_HINTS) {
+    if (re.test(n)) { base = p; break; }
+  }
+  const m = n.match(/(\d+(?:\.\d+)?)\s*(kg|g|l|ml)\b/i);
+  if (m) {
+    const val = parseFloat(m[1]);
+    const unit = m[2].toLowerCase();
+    const mult = unit === 'g' || unit === 'ml' ? val / 1000 : val;
+    if (mult > 0) base = Math.max(10, Math.round(base * mult));
+  }
+  return String(base);
 }
 
 export default function CartPanel({ g, meId }: { g: Group; meId: string }) {
