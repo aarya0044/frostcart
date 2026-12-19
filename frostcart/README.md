@@ -69,6 +69,17 @@ Goal: when a member types an item, replace the local estimate with a **live pric
 - Enable with `VITE_PRICE_PROVIDER=ondc`, `VITE_API_BASE_URL=<API Gateway URL>`, `VITE_DEFAULT_PINCODE=<pincode>`.
 - ONDC is **not** a plain API-key service: it needs buyer-app registration with the ONDC registry, ed25519 request signing and an async `on_search` callback. Credentials stay in the Lambda (AWS Secrets Manager) — never in `VITE_*` variables, which ship to the browser.
 
+## ⚙️ Configuration
+
+Copy `.env.example` to `.env.local`. All values are optional for local development.
+
+| Variable | Purpose |
+|---|---|
+| `VITE_PRICE_PROVIDER` | `ondc` turns on live prices (needs the Lambda); default uses the local estimator |
+| `VITE_API_BASE_URL` | API Gateway URL for `/prices/search` |
+| `VITE_DEFAULT_PINCODE` | Pincode used for live price lookups (`411005`) |
+| `VITE_SUBSCRIBE_URL` | Google Apps Script URL that saves footer sign-up emails to a sheet, see [`docs/email-sheet-setup.md`](docs/email-sheet-setup.md) |
+
 ## 🏗️ Architecture
 
 ### Today: prototype (runs entirely in the browser)
@@ -186,7 +197,7 @@ Swap `store.ts` for an `awsClient.ts` exposing the same `api` shape and set `VIT
 ## 🧪 Tests
 
 ```bash
-npm test          # 69 unit tests (Vitest)
+npm test          # 72 unit tests (Vitest)
 npm run build     # typecheck + production build
 ```
 

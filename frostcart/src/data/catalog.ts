@@ -31,5 +31,8 @@ export const CATALOG: Product[] = [
   { category: 'Household', name: 'Toilet Paper', pack: '4 rolls', price: 120 },
 ];
 
+/** Product photos that are packshots on plain backgrounds: shown whole instead of cropped. */
+export const CONTAIN = new Set(['amul-taaza-milk', 'amul-butter', 'brown-bread', 'sugar', 'iodised-salt', 'bananas', 'tata-tea-gold', 'lays-classic', 'parle-g-biscuits', 'surf-excel-detergent', 'nescafe-classic']);
+
 /** Cart item names are stored as "Name pack" so the cart stays readable and matches a product. */
 export const productLabel = (p: Product) => `${p.name} ${p.pack}`;

@@ -20,7 +20,7 @@ export default function Credits() {
       <div className="mx-auto max-w-4xl">
         <Link to="/" className="tracked text-xs underline">Back</Link>
         <h1 className="mt-6">Photo credits</h1>
-        <p className="mt-3 text-sm">Photos come from Wikimedia Commons under the licences shown. The authors do not endorse this project.</p>
+        <p className="mt-3 text-sm">Photos listed below come from Wikimedia Commons under the licences shown; the authors do not endorse this project. All other photos were supplied by the project team.</p>
         {rows === null ? <p className="mt-8 text-sm">Loading...</p> : rows.length === 0 ? <p className="mt-8 text-sm">Credits could not be loaded.</p> : (
           <ul className="mt-8 divide-y divide-forest/20 rounded-[2rem] bg-cream p-6 text-sm">
             {rows.map(r => (

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Minus, Plus, Search } from 'lucide-react';
 import type { Group } from '../types';
 import { api } from '../data/store';
-import { CATALOG, CATEGORIES, productLabel, type Product } from '../data/catalog';
+import { CATALOG, CATEGORIES, CONTAIN, productLabel, type Product } from '../data/catalog';
 import { inr } from '../lib/rewards';
 
 const slug = (n: string) => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -11,8 +11,8 @@ const slug = (n: string) => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
 function Tile({ p }: { p: Product }) {
   const [ok, setOk] = useState(true);
   return (
-    <div className="relative grid h-28 place-items-center overflow-hidden rounded-xl bg-ice-100 text-lg font-extrabold text-navy-700">
-      {ok ? <img src={`/images/products/${slug(p.name)}.jpg`} alt={p.name} loading="lazy" onError={() => setOk(false)} className="absolute inset-0 h-full w-full object-cover" /> : p.pack}
+    <div className={`relative grid h-36 place-items-center overflow-hidden rounded-xl text-lg font-extrabold text-navy-700 ${CONTAIN.has(slug(p.name)) ? 'bg-white' : 'bg-ice-100'}`}>
+      {ok ? <img src={`/images/products/${slug(p.name)}.jpg`} alt={p.name} loading="lazy" onError={() => setOk(false)} className={`absolute inset-0 h-full w-full ${CONTAIN.has(slug(p.name)) ? 'object-contain p-0.5' : 'object-cover'}`} /> : p.pack}
     </div>
   );
 }

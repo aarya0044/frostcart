@@ -40,3 +40,30 @@ Choose **direct ONDC** instead only if the team has the time for registry onboar
 - [ ] Aggregator — provider: ____________
 - [ ] Direct ONDC
 - Default pincode: ____________
+
+---
+
+## Update after research (Dec 2026)
+
+Searching for a ready-made "price search by pincode" aggregator found **no verifiable self-serve product**. What exists:
+- **ONDC itself** is the Beckn protocol: a signed `search` goes to the gateway and sellers answer **asynchronously** with `on_search`. The official reference code is [ONDC-Official/ondc-sdk](https://github.com/ONDC-Official/ondc-sdk); staging, pre-prod and production each have their own registry and gateway.
+- **Technology service providers (TSPs)** such as agencies that build ONDC buyer apps (for example the STS Buyer App case study, Webkul, Orion Soft). These are custom-build or partner-led services, not public price APIs. Prices, terms and API shape are unknown until you talk to them.
+
+So "pick an aggregator" is really **"get a quote from two or three providers"**; none can be chosen on documentation alone.
+
+### Recommended plan
+1. **Build the Lambda against our own adapter interface now** (`searchPrices(query, pincode)` returns offers). Cache, matching and unit normalisation do not depend on the provider.
+2. **Start ONDC staging onboarding and, in parallel, ask 2-3 TSPs** the questions in this document. Whichever answers first becomes the adapter.
+3. Keep the estimate as the fallback, so the app works the whole time.
+
+### How the real Lambda is written
+`GET /prices/search?q=&pincode=`
+1. Validate input (3+ characters, 6-digit pincode). Lock CORS to the site's origin; add API Gateway throttling.
+2. Look up DynamoDB cache `PRICE#<pincode>#<normalised query>` (TTL about 10 minutes). Return on a hit.
+3. Call the provider adapter with a 2.5 second timeout:
+   - **Aggregator adapter:** one authenticated REST call; the key comes from Secrets Manager.
+   - **Direct adapter:** build a Beckn `search`, sign it (ed25519), POST to the gateway. A second Lambda receives `on_search`, verifies the signature, and writes offers to the cache. The search Lambda waits briefly for the cache; if nothing arrives it returns `null` and the next request finds the cached result.
+4. Normalise offers (convert pack sizes to a common unit), keep items whose name matches the query, pick the cheapest in stock, and return `{ price, matchedName, seller }`.
+5. Never log personal data; on any error return `null` so the app keeps its estimate.
+
+Tests: matching and unit normalisation are pure functions (unit-tested); the adapters are tested with recorded sample responses.

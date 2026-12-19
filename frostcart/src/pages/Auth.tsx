@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { api, useStore } from '../data/store';
 import { Button, Card, Field, Logo, Notice, inputCls } from '../components/ui';
 import type { Role } from '../types';
 
 export default function Auth({ mode }: { mode: 'login' | 'register' }) {
-  const nav = useNavigate(); const s = useStore();
-  const [f, setF] = useState({ name: '', email: '', password: '', society: '', role: 'member' as Role });
+  const nav = useNavigate(); const s = useStore(); const [qs] = useSearchParams();
+  const [f, setF] = useState({ name: '', email: qs.get('email') ?? '', password: '', society: '', role: 'member' as Role });
   const [err, setErr] = useState<string | null>(null); const [busy, setBusy] = useState(false);
   if (s.currentUserId) return <Navigate to="/app" replace />;
   const submit = (e: FormEvent) => {

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../data/store';
+import { isEmail, subscribe } from '../lib/subscribe';
 
 /** Adds `.in` once the element scrolls into view (vertical reveal). */
 function Reveal({ children, className = '', delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
@@ -41,7 +42,7 @@ const FEATURES = [
 export default function Landing() {
   const nav = useNavigate();
   const [scroll, setScroll] = useState(0);
-  const [mail, setMail] = useState(''); const [subscribed, setSubscribed] = useState(false);
+  const [mail, setMail] = useState(''); const [subscribed, setSubscribed] = useState(false); const [mailErr, setMailErr] = useState(false); const [busyMail, setBusyMail] = useState(false);
   useEffect(() => {
     const on = () => setScroll(window.scrollY);
     window.addEventListener('scroll', on, { passive: true }); return () => window.removeEventListener('scroll', on);
@@ -135,12 +136,21 @@ export default function Landing() {
         <div className="grid gap-14 md:grid-cols-12">
           <div className="md:col-span-6">
             <h2 className="font-display text-[clamp(2.75rem,9vh,6rem)] uppercase leading-[0.85]">Get the<br />group going</h2>
-            <form onSubmit={e => { e.preventDefault(); if (mail.includes('@')) setSubscribed(true); }} className="mt-10 max-w-md">
-              <label className="tracked text-xs" htmlFor="mail">Email for launch updates</label>
-              <input id="mail" type="email" value={mail} onChange={e => setMail(e.target.value)} placeholder="you@example.com" disabled={subscribed}
-                className="mt-3 w-full border-0 border-b border-sage bg-transparent py-3 text-sm uppercase tracking-[0.2em] text-sage outline-none placeholder:text-sage/75" />
-              <p className="mt-3 text-xs opacity-80">{subscribed ? 'Noted. This is a prototype, so nothing was actually sent or stored.' : 'Prototype form: nothing is sent or stored.'}</p>
-            </form>
+            {subscribed ? (
+              <div className="mt-10 max-w-md">
+                <p className="font-display text-4xl uppercase leading-none">Welcome to the club</p>
+                <p className="mt-3 text-sm">Let's get you onboarded.</p>
+                <Link to={`/register?email=${encodeURIComponent(mail.trim())}`} className="tracked mt-5 inline-block rounded-full bg-sage px-6 py-3 text-xs text-forest">Create your account</Link>
+              </div>
+            ) : (
+              <form onSubmit={async e => { e.preventDefault(); if (!isEmail(mail)) { setMailErr(true); return; } setMailErr(false); setBusyMail(true); await subscribe(mail); setBusyMail(false); setSubscribed(true); }} className="mt-10 max-w-md" noValidate>
+                <label className="tracked text-xs" htmlFor="mail">Join the club</label>
+                <input id="mail" type="email" value={mail} onChange={e => { setMail(e.target.value); setMailErr(false); }} placeholder="you@example.com" autoComplete="email"
+                  aria-invalid={mailErr} className={`mt-3 w-full border-0 border-b bg-transparent py-3 text-sm uppercase tracking-[0.2em] text-sage outline-none placeholder:text-sage/75 ${mailErr ? 'border-cream' : 'border-sage'}`} />
+                <p className="mt-3 text-xs opacity-80">{mailErr ? 'Please enter a valid email address.' : 'We only use your email for FrostCart updates. Press Enter to join.'}</p>
+                <button type="submit" disabled={busyMail} className="tracked mt-4 rounded-full bg-sage px-6 py-3 text-xs text-forest disabled:opacity-60">{busyMail ? 'Joining' : 'Join'}</button>
+              </form>
+            )}
           </div>
           <div className="grid grid-cols-2 gap-8 md:col-span-6 md:pl-16">
             <ul className="space-y-4 text-[11px] font-bold uppercase tracking-[0.3em]">
