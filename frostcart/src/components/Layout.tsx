@@ -1,5 +1,5 @@
 import { Navigate, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { Compass, LayoutDashboard, LogOut, PlusCircle, Repeat, Store, User } from 'lucide-react';
+import { Compass, LayoutDashboard, LogOut, PlusCircle, Repeat, User } from 'lucide-react';
 import { api, useStore } from '../data/store';
 import { Logo } from './ui';
 
@@ -7,7 +7,6 @@ const links = [
   { to: '/app', label: 'Home', icon: LayoutDashboard, end: true },
   { to: '/app/explore', label: 'Explore', icon: Compass },
   { to: '/app/permanent', label: 'Clubs', icon: Repeat },
-  { to: '/app/vendors', label: 'Vendors', icon: Store },
   { to: '/app/groups/new', label: 'Create', icon: PlusCircle },
   { to: '/app/profile', label: 'Profile', icon: User },
 ];
@@ -35,7 +34,7 @@ export default function Layout() {
         </div>
       </header>
       <main className="fade-up mx-auto max-w-5xl px-4 py-6"><Outlet /></main>
-      <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-6 border-t border-ice-100 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-ice-100 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
         {links.map(l => (
           <NavLink key={l.to} to={l.to} end={l.end}
             className={({ isActive }) => `flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold ${isActive ? 'text-ice-600' : 'text-slate-400'}`}>

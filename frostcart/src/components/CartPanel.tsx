@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Check, Pencil, ShoppingBasket, Trash2, X } from 'lucide-react';
+import { Check, Pencil, Plus, ShoppingBasket, Trash2, X } from 'lucide-react';
 import type { Group, Item } from '../types';
 import { api, useStore } from '../data/store';
 import { Avatar, Button, Card, Empty, Field, Notice, inputCls } from './ui';
@@ -39,6 +39,17 @@ function ItemRow({ g, item, mine, frozen }: { g: Group; item: Item; mine: boolea
   );
 }
 
+const QUICK_ITEMS = [
+  { name: 'Amul Taaza Milk 1L', price: 54 },
+  { name: 'Brown Bread', price: 45 },
+  { name: 'Farm Eggs (6 pcs)', price: 58 },
+  { name: 'Aashirvaad Atta 5kg', price: 245 },
+  { name: 'Basmati Rice 5kg', price: 460 },
+  { name: 'Sunflower Oil 1L', price: 145 },
+  { name: 'Fresh Tomatoes 1kg', price: 40 },
+  { name: 'Red Onions 2kg', price: 75 },
+];
+
 export default function CartPanel({ g, meId }: { g: Group; meId: string }) {
   const s = useStore();
   const frozen = !isOpen(g); const member = g.memberIds.includes(meId); const paused = g.pausedIds.includes(meId);
@@ -52,8 +63,28 @@ export default function CartPanel({ g, meId }: { g: Group; meId: string }) {
   return (
     <div className="space-y-4">
       {member && !frozen && !paused && (
-        <Card>
-          <form onSubmit={submit} className="grid gap-3 sm:grid-cols-[1fr_90px_130px_auto] sm:items-end">
+        <Card className="space-y-4">
+          <div>
+            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">Quick add essentials</p>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {QUICK_ITEMS.map(q => (
+                <div key={q.name} className="flex flex-col justify-between rounded-xl border border-ice-100 bg-ice-50/50 p-2.5">
+                  <div>
+                    <p className="text-xs font-semibold text-navy-900 line-clamp-1">{q.name}</p>
+                    <p className="text-xs font-bold text-slate-600">{inr(q.price)}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setErr(api.addItem(g.id, { name: q.name, qty: 1, price: q.price }))}
+                    className="mt-2 inline-flex items-center justify-center gap-1 rounded-lg bg-white py-1 text-xs font-bold text-mint-600 ring-1 ring-mint-500/40 hover:bg-mint-50"
+                  >
+                    <Plus size={12} /> Add
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+          <form onSubmit={submit} className="grid gap-3 border-t border-ice-100 pt-3 sm:grid-cols-[1fr_90px_130px_auto] sm:items-end">
             <Field label="Product" placeholder="e.g. Basmati rice 5 kg" value={f.name} onChange={e => setF({ ...f, name: e.target.value })} />
             <Field label="Qty" type="number" min={1} value={f.qty} onChange={e => setF({ ...f, qty: e.target.value })} />
             <Field label="Est. price (₹)" type="number" min={1} value={f.price} onChange={e => setF({ ...f, price: e.target.value })} />
